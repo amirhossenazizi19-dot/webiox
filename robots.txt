@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://amirhossenazizi19-dot.github.io/webiox/sitemap.xml
