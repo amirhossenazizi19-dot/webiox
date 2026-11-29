@@ -509,6 +509,26 @@ $('#formReset').addEventListener('click', () => {
 }
 
 /* ------------------------------------------------------------
+   Expandable contact FAB (Instagram / WhatsApp / Telegram)
+------------------------------------------------------------ */
+const fabGroup = $('#fabGroup');
+if (fabGroup) {
+  const fabToggle = $('#fabToggle');
+  const setFab = (open) => {
+    fabGroup.classList.toggle('is-open', open);
+    fabToggle.setAttribute('aria-expanded', String(open));
+  };
+  fabToggle.addEventListener('click', () => setFab(!fabGroup.classList.contains('is-open')));
+  document.addEventListener('click', (e) => {
+    if (!fabGroup.contains(e.target)) setFab(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fabGroup.classList.contains('is-open')) setFab(false);
+  });
+  qa('.fab--mini', fabGroup).forEach((a) => a.addEventListener('click', () => setFab(false)));
+}
+
+/* ------------------------------------------------------------
    To-top button
 ------------------------------------------------------------ */
 const toTop = $('#toTop');
