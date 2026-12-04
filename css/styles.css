@@ -37,7 +37,7 @@
   --brand-tint: rgba(0, 255, 114, .13);
   --brand-ring: rgba(0, 255, 114, .38);
   --grad-brand: linear-gradient(135deg, #00FF72 0%, #00D14F 100%);
-  --grad-text: linear-gradient(120deg, #00B84D 20%, #00DE66 90%);
+  --grad-text: linear-gradient(120deg, #00C966 20%, #45F098 90%);
 
   /* neutrals */
   --night-950: #06130D;
@@ -648,7 +648,7 @@ a, button, .slide figure, .faq__q { -webkit-tap-highlight-color: transparent; }
   color: var(--night-900);
 }
 .hero__line { display: block; }
-.hero__title em { color: var(--brand-deeper); }
+.hero__title em { color: #12C96B; }
 .hero__lead {
   margin-top: 1.2rem;
   color: var(--text-700);
@@ -2272,6 +2272,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 
 /* readability fixes on dark surfaces */
 [data-theme='dark'] .section-title { color: #F2F6FA; }
+[data-theme='dark'] .hero__title em { color: #2BE07F; }
 [data-theme='dark'] .faq__q { color: #F2F6FA; }
 [data-theme='dark'] .faq__item.is-open .faq__q .icon { color: var(--brand-ink); }
 [data-theme='dark'] .btn--whatsapp { color: #2FD694; }

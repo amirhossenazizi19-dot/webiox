@@ -525,7 +525,7 @@ if (fabGroup) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && fabGroup.classList.contains('is-open')) setFab(false);
   });
-  qa('.fab--mini', fabGroup).forEach((a) => a.addEventListener('click', () => setFab(false)));
+  $$('.fab--mini', fabGroup).forEach((a) => a.addEventListener('click', () => setFab(false)));
 }
 
 /* ------------------------------------------------------------
