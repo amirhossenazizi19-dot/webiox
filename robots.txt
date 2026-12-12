@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ebdam-optic-lel6.zai-ai.site/sitemap.xml
+Sitemap: https://amirhossenazizi19-dot.github.io/webiox/sitemap.xml

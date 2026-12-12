@@ -495,7 +495,7 @@ form.addEventListener('submit', (e) => {
     submitBtn.querySelector('span').textContent = 'ارسال درخواست تماس';
     form.hidden = true;
     successBox.hidden = false;
-    toast('درخواست شما با موفقیت ثبت شد.');
+    toast('پیام شما برای ارسال آماده شد.');
     successBox.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   }, 1100);
 });
