@@ -1,0 +1,107 @@
+/* ============================================================
+   EBDAM OPTIC — Service Worker (2026)
+   - Precache shell + fonts
+   - Pages:  network-first  → cache → /offline.html
+   - Assets: stale-while-revalidate (css/js), cache-first (fonts/img)
+   Paths are resolved from the SW scope, so it works on the
+   custom domain (ebdam.ir) and on github.io subpaths alike.
+   ============================================================ */
+'use strict';
+
+const VERSION = 'ebdam-2026.12.18';
+const SCOPE = new URL(self.registration.scope);
+const url = (p) => new URL(p, SCOPE).href;
+
+const PRECACHE = [
+  'offline.html',
+  'css/styles.min.css',
+  'js/main.min.js',
+  'manifest.json',
+  'assets/fonts/noto-sans-arabic-arabic-wght.woff2',
+  'assets/fonts/noto-sans-arabic-latin-wght.woff2',
+  'assets/img/logo.webp',
+  'assets/img/logo-180.png',
+];
+
+/* ---------- install: precache (fail-soft — one broken asset must not break install) ---------- */
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await Promise.all(PRECACHE.map(async (p) => {
+      try { await cache.add(new Request(url(p), { cache: 'reload' })); }
+      catch (e) { /* ignore individual failures */ }
+    })));
+    await self.skipWaiting();
+  })());
+});
+
+/* ---------- activate: purge old caches ---------- */
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+/* ---------- fetch strategies ---------- */
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const reqUrl = new URL(req.url);
+  if (reqUrl.origin !== location.origin) return; // external (enamad, etc.)
+
+  /* pages: network-first with offline fallback */
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) { // never cache 404s/redirects as pages
+          const cache = await caches.open(VERSION);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch (e) {
+        const cached = await caches.match(req, { ignoreSearch: true });
+        return cached || caches.match(url('offline.html'));
+      }
+    })());
+    return;
+  }
+
+  const isFont = req.destination === 'font' || reqUrl.pathname.endsWith('.woff2');
+  const isImage = req.destination === 'image' || /\.(webp|png|svg|jpg|jpeg)$/i.test(reqUrl.pathname);
+
+  /* fonts & images: cache-first (immutable, versioned names) */
+  if (isFont || isImage) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req, { ignoreSearch: true });
+      if (cached) return cached;
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) {
+          const cache = await caches.open(VERSION);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch (e) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  /* css/js: stale-while-revalidate */
+  if (req.destination === 'style' || req.destination === 'script') {
+    event.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      const cached = await cache.match(req, { ignoreSearch: true });
+      const network = fetch(req).then((res) => {
+        if (res.ok) cache.put(req, res.clone());
+        return res;
+      }).catch(() => null);
+      return cached || (await network) || Response.error();
+    })());
+  }
+});
