@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.22';
+const VERSION = 'ebdam-2026.12.24';
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
