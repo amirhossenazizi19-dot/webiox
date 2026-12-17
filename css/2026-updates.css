@@ -1,0 +1,291 @@
+/* ============================================================
+   EBDAM OPTIC — 2026 enhancement layer (css/2026-updates.css)
+   Injected after styles.min.css by js/main.min.js (see CHANGES-2026.md).
+   Everything here is additive / override — if this file fails to load,
+   the site simply keeps its previous 2025 appearance.
+   ============================================================ */
+
+/* ---------- 1) font fallback — metric-adjusted, kills font-swap CLS ---------- */
+@font-face {
+  font-family: 'Noto Sans Arabic Fallback';
+  src: local('Tahoma');
+  size-adjust: 106%;
+  ascent-override: 92%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+html, body { font-family: 'Noto Sans Arabic', 'Noto Sans Arabic Fallback', Tahoma, sans-serif; }
+
+/* ---------- 2) 2026 design tokens ---------- */
+:root {
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --brand-text: #008A4B; /* WCAG-safe green on light bg (4.3:1) */
+  /* accessible light-mode gradient text (dark theme keeps its bright variant) */
+  --grad-text: linear-gradient(120deg, #007A3D 15%, #00A45C 95%);
+}
+[data-theme='dark'] {
+  --brand-text: #2EE888;
+  --elev-1: oklch(23% 0.014 235);
+  --elev-2: oklch(27% 0.016 235);
+}
+
+/* ---------- 3) WCAG 2.2 contrast fixes ---------- */
+.hero__title em { color: var(--brand-text); }
+.stat__num .suffix { color: var(--brand-text); }
+:focus-visible { outline-width: 3px; }
+input, select, textarea { accent-color: var(--brand-deep); caret-color: var(--brand-deeper); }
+
+/* ---------- 3b) kill pre-existing horizontal overflow (lens page float chips)
+     clip = the 2026 way: no scrollbar, position:sticky keeps working ---------- */
+@supports (overflow: clip) {
+  html, body { overflow-x: clip; }
+}
+
+/* ============================================================
+   2026 UPGRADES — modern CSS, all feature-gated
+   ============================================================ */
+@layer twenty26-components, twenty26-utilities;
+
+/* ---------- A. Cross-document View Transitions ---------- */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+/* ---------- B. Typographic rhythm ---------- */
+.section-title,
+.hero__title,
+.page-hero .section-title,
+.footer h3,
+.office-card h2 { text-wrap: balance; }
+.hero__lead,
+.section-lead,
+.service-card p,
+.workshop-item p { text-wrap: pretty; }
+
+/* ---------- C. WCAG 2.2 target size ---------- */
+.carousel__dots button { min-width: 24px; min-height: 24px; }
+
+/* ---------- D. Bento grid (index — wholesale section) ---------- */
+#wholesale .services__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(168px, auto);
+  gap: 1.3rem;
+}
+#wholesale .service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+#wholesale .service-card:nth-child(1) {
+  grid-column: span 2;
+  grid-row: span 2;
+  justify-content: center;
+  padding: clamp(1.8rem, 3vw, 2.6rem);
+}
+#wholesale .service-card:nth-child(4) { grid-column: span 2; }
+#wholesale .service-card:nth-child(1) .service-card__icon { width: 74px; height: 74px; border-radius: 20px; }
+#wholesale .service-card:nth-child(1) .service-card__icon .icon { width: 2em; height: 2em; }
+#wholesale .service-card:nth-child(1) h3 { font-size: 1.35rem; }
+#wholesale .service-card:nth-child(1) p { font-size: 1rem; max-width: 46ch; }
+@media (max-width: 1100px) {
+  #wholesale .services__grid { grid-template-columns: repeat(2, 1fr); }
+  #wholesale .service-card:nth-child(1) { grid-column: span 2; grid-row: span 1; }
+  #wholesale .service-card:nth-child(4) { grid-column: span 2; }
+}
+@media (max-width: 560px) {
+  #wholesale .services__grid { grid-template-columns: 1fr; }
+  #wholesale .service-card:nth-child(1),
+  #wholesale .service-card:nth-child(4) { grid-column: auto; grid-row: auto; }
+  #wholesale .service-card:nth-child(1) h3 { font-size: 1.15rem; }
+}
+
+/* ---------- E. Kinetic variable-font hero (shipped Noto Sans Arabic) ---------- */
+@keyframes kineticWeight {
+  0%, 100% { font-variation-settings: 'wght' 620; }
+  50%      { font-variation-settings: 'wght' 900; }
+}
+@supports (font-variation-settings: 'wght' 620) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__title em {
+      animation: kineticWeight 5.5s var(--ease) infinite;
+      font-weight: 900; /* fallback weight while animating */
+    }
+  }
+}
+
+/* ---------- F. 3D tilt cards (vars set by JS; degrades to flat) ---------- */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .frame-card,
+  .workshop-item,
+  .service-card {
+    rotate: x var(--tilt-x, 0deg) y var(--tilt-y, 0deg);
+    transition:
+      transform .45s var(--ease-spring),
+      rotate .55s var(--ease-spring),
+      scale .55s var(--ease-spring),
+      box-shadow .3s var(--ease),
+      border-color .3s var(--ease);
+  }
+  .frame-card.is-tilting,
+  .workshop-item.is-tilting,
+  .service-card.is-tilting {
+    transition-duration: .08s, .08s, .08s, .2s, .2s;
+  }
+  .frames__grid { perspective: 1100px; }
+}
+
+/* ---------- G. Spring micro-interactions ---------- */
+.btn {
+  transition:
+    transform .35s var(--ease-spring),
+    box-shadow .35s var(--ease),
+    background-color .25s var(--ease),
+    border-color .25s var(--ease),
+    color .25s var(--ease);
+}
+.btn:active { transform: scale(.96) translateY(0); }
+.icon-btn,
+.theme-toggle,
+.to-top,
+.fab--mini,
+.fab--main { transition: transform .35s var(--ease-spring), background .25s, color .25s, border-color .25s, box-shadow .3s; }
+.nav-link::after { transition: width .35s var(--ease-spring); }
+.filter-chip { transition: all .3s var(--ease-spring); }
+
+/* ---------- H. Glassmorphism 2.0 header ---------- */
+.navbar {
+  backdrop-filter: blur(16px) saturate(1.55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.55);
+}
+.site-header.is-scrolled .navbar {
+  border-bottom-color: color-mix(in oklab, var(--line) 80%, transparent);
+}
+[data-theme='dark'] .navbar {
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+
+/* ---------- I. :has() state styling (no-JS states) ---------- */
+@supports selector(:has(*)) {
+  .field:has(input:focus) input,
+  .field:has(select:focus) select,
+  .field:has(textarea:focus) textarea {
+    border-color: var(--brand-deep);
+  }
+  .faq__item:has(> .faq__q[aria-expanded='true']) {
+    border-color: rgba(0, 255, 114, .55);
+    box-shadow: var(--shadow-m);
+  }
+  .faq__item:has(> .faq__q:hover) { border-color: rgba(0, 255, 114, .35); }
+}
+
+/* ---------- J. Popover API (contact quick-info, built by JS) ---------- */
+@layer twenty26-components {
+  .pop-btn { margin-top: 1rem; }
+  .hours-pop {
+    --pop-bg: #FFFFFF;
+    --pop-fg: var(--text-900, #0A1B14);
+    border: 1px solid rgba(0, 0, 0, .1);
+    border-radius: 20px;
+    background: var(--pop-bg);
+    color: var(--pop-fg);
+    padding: 1.5rem 1.6rem;
+    width: min(360px, 92vw);
+    box-shadow: 0 26px 64px -22px rgba(15, 40, 70, .32);
+    font-family: var(--font);
+  }
+  .hours-pop { /* light-dark() where supported */
+    --pop-bg: light-dark(#FFFFFF, oklch(23% 0.014 235));
+    --pop-fg: light-dark(#0A1B14, #E6ECF1);
+    border-color: light-dark(rgba(0, 0, 0, .1), rgba(255, 255, 255, .12));
+  }
+  .hours-pop h3 {
+    margin: 0 0 .9rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .hours-pop h3 .icon { color: var(--brand-deeper); width: 1.3em; height: 1.3em; }
+  .hours-pop ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .65rem; }
+  .hours-pop li {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .92rem;
+    font-weight: 600;
+    color: light-dark(#2F473E, #B5C3CD);
+  }
+  .hours-pop li .icon { color: var(--brand-deeper); flex: none; width: 1.15em; height: 1.15em; }
+  .hours-pop li a { color: var(--brand-deeper); font-weight: 800; }
+  .hours-pop::backdrop {
+    background: rgba(6, 19, 13, .45);
+    backdrop-filter: blur(3px);
+  }
+  /* entry/exit animation with @starting-style + discrete transitions */
+  .hours-pop {
+    transition:
+      opacity .28s var(--ease),
+      scale .32s var(--ease-spring),
+      translate .32s var(--ease-spring),
+      display .3s allow-discrete,
+      overlay .3s allow-discrete;
+  }
+  .hours-pop:popover-open { scale: 1; translate: 0 0; }
+  @starting-style {
+    .hours-pop:popover-open { opacity: 0; scale: .92; translate: 0 12px; }
+    .hours-pop::backdrop { opacity: 0; }
+  }
+  .hours-pop:not(:popover-open) { opacity: 0; scale: .95; }
+  .hours-pop::backdrop { transition: opacity .28s var(--ease), display .3s allow-discrete; }
+  [data-theme='dark'] .hours-pop { --pop-bg: oklch(23% 0.014 235); --pop-fg: #E6ECF1; }
+}
+
+/* ---------- K. Toast exit transition (entry has legacy toastIn animation) ---------- */
+.toast { transition: opacity .4s var(--ease), translate .45s var(--ease-spring); }
+@starting-style { .toast { opacity: 0; translate: 0 16px; } }
+
+/* ---------- L. Scroll-driven reveal (replaces JS reveals where supported) ---------- */
+@keyframes sd-up    { from { opacity: 0; transform: translateY(36px); }  to { opacity: 1; transform: none; } }
+@keyframes sd-fade  { from { opacity: 0; }                               to { opacity: 1; } }
+@keyframes sd-zoom  { from { opacity: 0; transform: scale(.93); }        to { opacity: 1; transform: none; } }
+@keyframes sd-right { from { opacity: 0; transform: translateX(52px); }  to { opacity: 1; transform: none; } }
+@keyframes sd-left  { from { opacity: 0; transform: translateX(-52px); } to { opacity: 1; transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: sd-fade linear both;
+      animation-timeline: view();
+      animation-range: entry 2% entry 55%;
+    }
+    html [data-reveal='up']    { animation-name: sd-up; }
+    html [data-reveal='zoom']  { animation-name: sd-zoom; }
+    html [data-reveal='right'] { animation-name: sd-right; }
+    html [data-reveal='left']  { animation-name: sd-left; }
+  }
+}
+
+/* ---------- M. Time-aware hero greeting (span built by JS) ---------- */
+@layer twenty26-utilities {
+  .hero .chip .greet { color: var(--brand-text); font-weight: 900; }
+}
+
+/* ---------- N. Dark-mode 2026 refinements (color-mix + OKLCH) ---------- */
+[data-theme='dark'] .drawer__links a:hover {
+  background: color-mix(in oklab, var(--brand) 12%, transparent);
+}
+[data-theme='dark'] .service-card,
+[data-theme='dark'] .faq__item { background: color-mix(in oklab, var(--paper) 92%, transparent); }
+
+/* ---------- O. Reduced motion for the new effects ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero__title em { animation: none; }
+  .frame-card, .workshop-item, .service-card { rotate: none; }
+}
