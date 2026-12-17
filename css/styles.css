@@ -25,7 +25,7 @@
 
 /* ---------- Tokens ---------- */
 :root {
-  --font: 'Noto Sans Arabic', 'Noto Sans Arabic VF', Tahoma, 'Segoe UI', sans-serif;
+  --font: 'Noto Sans Arabic', Tahoma, sans-serif;
 
   /* brand — requested palette */
   --bg: #F9FBFF;
@@ -76,11 +76,13 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 18px);
   -webkit-text-size-adjust: 100%;
+  font-family: 'Noto Sans Arabic', Tahoma, sans-serif;
 }
 
 body {
   margin: 0;
-  font-family: var(--font);
+  font-family: 'Noto Sans Arabic', Tahoma, sans-serif;
+  font-weight: 400;
   font-size: 1rem;
   line-height: 1.85;
   color: var(--text-900);
@@ -263,19 +265,35 @@ a, button, .slide figure, .faq__q { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   justify-content: center;
   gap: .55rem;
-  padding: .8rem 1.6rem;
+  min-height: 48px;
+  padding: .7rem 1.5rem;
+  border: 1.5px solid transparent;
   border-radius: 14px;
   font-weight: 800;
   font-size: .98rem;
-  line-height: 1.6;
+  line-height: 1.5;
+  text-align: center;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
   transition: transform .25s var(--ease), box-shadow .25s var(--ease),
               background-color .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease);
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
-.btn .icon { width: 1.15em; height: 1.15em; }
+.btn .icon { width: 1.15em; height: 1.15em; flex: none; }
+.btn > span { display: inline-block; line-height: 1.5; }
 .btn:active { transform: scale(.97); }
+.btn:focus-visible {
+  outline: 3px solid var(--brand-deep);
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+/* size modifiers — previously missing, which made every variant look identical */
+.btn--sm { min-height: 40px; padding: .45rem 1rem; font-size: .9rem; border-radius: 12px; gap: .45rem; }
+.btn--lg { min-height: 56px; padding: .95rem 1.9rem; font-size: 1.05rem; border-radius: 16px; }
+.btn--block { width: 100%; }
 
 .btn--primary {
   background: var(--brand);
@@ -307,6 +325,15 @@ a, button, .slide figure, .faq__q { -webkit-tap-highlight-color: transparent; }
   color: #137A3C;
 }
 .btn--whatsapp:hover { background: var(--wa); border-color: var(--wa); color: #fff; transform: translateY(-2px); }
+
+/* Bale messenger — official brand colour #0ACA9B */
+.btn--ble {
+  background: rgba(10, 202, 155, .1);
+  border: 1px solid rgba(10, 202, 155, .45);
+  color: #07795C;
+}
+.btn--ble .icon { width: 1.3em; height: 1.3em; }
+.btn--ble:hover { background: #0ACA9B; border-color: #0ACA9B; color: #fff; transform: translateY(-2px); box-shadow: 0 14px 30px -12px rgba(10, 202, 155, .6); }
 
 .btn--dark {
   background: var(--night-900);
@@ -345,6 +372,11 @@ a, button, .slide figure, .faq__q { -webkit-tap-highlight-color: transparent; }
   color: #E4F1EA;
 }
 .btn--ghost-dark:hover { border-color: var(--brand); color: var(--brand); }
+
+/* the messenger chosen in the contact form is highlighted in the success box */
+.btn.is-selected { box-shadow: 0 0 0 3px var(--brand-ring), var(--shadow-m); }
+.btn--whatsapp.is-selected { box-shadow: 0 0 0 3px rgba(34, 180, 88, .35), var(--shadow-m); }
+.btn--ble.is-selected { box-shadow: 0 0 0 3px rgba(10, 202, 155, .4), var(--shadow-m); }
 
 /* ---------- Chips / badges ---------- */
 .chip {
@@ -562,8 +594,8 @@ a, button, .slide figure, .faq__q { -webkit-tap-highlight-color: transparent; }
 .drawer .btn--ghost-dark:hover { border-color: var(--brand-deep); color: var(--brand-deeper); }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   display: inline-flex;
   align-items: center;
@@ -573,6 +605,7 @@ a, button, .slide figure, .faq__q { -webkit-tap-highlight-color: transparent; }
   background: transparent;
   transition: all .2s var(--ease);
 }
+.icon-btn:focus-visible { outline: 3px solid var(--brand-deep); outline-offset: 3px; }
 .icon-btn:hover { border-color: var(--brand-deep); color: var(--brand-deeper); transform: translateY(-2px); }
 .icon-btn--light { border-color: rgba(255,255,255,.18); color: #CFE5DA; background: rgba(255,255,255,.04); }
 .icon-btn--light:hover { background: rgba(0,255,114,.1); border-color: rgba(0,255,114,.4); color: var(--brand); }
@@ -1616,6 +1649,24 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 }
 .office-card__wa:hover { background: var(--wa); color: #fff; transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(34,180,88,.5); }
 
+/* Bale — same visual language as the WhatsApp contact button */
+.office-card__ble {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: .6rem;
+  padding: .55rem 1.2rem;
+  border-radius: 12px;
+  font-size: .9rem;
+  font-weight: 800;
+  color: #07795C;
+  background: rgba(10, 202, 155, .1);
+  border: 1px solid rgba(10, 202, 155, .35);
+  transition: all .25s var(--ease);
+}
+.office-card__ble .icon { width: 1.25em; height: 1.25em; }
+.office-card__ble:hover { background: #0ACA9B; color: #fff; transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(10,202,155,.5); }
+
 /* form */
 .contact__form-wrap { position: relative; }
 .contact-form, .form-success {
@@ -1629,6 +1680,19 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .contact-form__hint { font-size: .9rem; color: var(--text-500); margin-top: .4rem; }
 
 .field { margin-top: 1.3rem; }
+/* honeypot — invisible to users, catches naive bots */
+.field--hp {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  margin: 0 !important;
+}
 .field label {
   display: block;
   font-size: .9rem;
@@ -1908,15 +1972,17 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .fab-group.is-open .fab--mini:nth-child(1) { transition-delay: .04s; }
 .fab-group.is-open .fab--mini:nth-child(2) { transition-delay: .08s; }
 .fab-group.is-open .fab--mini:nth-child(3) { transition-delay: .12s; }
-.fab--mini .icon { width: 1.55em; height: 1.55em; }
+.fab-group.is-open .fab--mini:nth-child(4) { transition-delay: .16s; }
+.fab--mini .icon { width: 1.5em; height: 1.5em; }
 .fab--mini.fab--shop { background: linear-gradient(140deg, #00C14F, #00F269); }
 .fab--mini.fab--ig { background: linear-gradient(140deg, #C13584, #E1306C); }
 .fab--mini.fab--tg { background: linear-gradient(140deg, #2AABEE, #1F8FC9); }
 .fab--mini.fab--wa { background: linear-gradient(140deg, #2ECC71, #1E9E52); }
+.fab--mini.fab--ble { background: linear-gradient(140deg, #0ACA9B, #07836A); }
 .fab::before {
   content: attr(data-tooltip);
   position: absolute;
-  left: calc(100% + 10px);
+  inset-inline-start: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
   background: var(--night-900);
@@ -1931,6 +1997,11 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
   transition: opacity .2s;
 }
 .fab:hover::before { opacity: 1; }
+
+/* tooltips only where hovering is possible — on touch they would stick open */
+@media (hover: none), (pointer: coarse) {
+  .fab::before { display: none; }
+}
 
 .to-top {
   position: fixed;
@@ -2080,11 +2151,21 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
   .footer__grid { grid-template-columns: 1fr 1fr; padding-bottom: 2.4rem; }
   .footer__about, .footer__contact { grid-column: span 2; }
   .features { grid-template-columns: 1fr; }
+  /* touch targets — minimum 44×44px on touch devices */
+  .btn { min-height: 44px; }
+  .btn--sm { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
 }
 
 @media (max-width: 560px) {
   :root { --header-h: 64px; --topbar-h: 34px; }
   .section { padding-block: 3.4rem; }
+  .btn { min-height: 44px; padding: .7rem 1.1rem; font-size: .95rem; border-radius: 13px; }
+  .btn--lg { min-height: 48px; padding: .8rem 1.2rem; font-size: 1rem; }
+  .btn--sm { min-height: 40px; padding: .5rem .9rem; font-size: .88rem; }
+  .btn--block { width: 100%; }
+  .icon-btn { width: 44px; height: 44px; }
+  .office-card__wa, .office-card__ble { flex: 1 1 100%; justify-content: center; }
   .topbar__lbl { display: none; }
   .topbar__phones { gap: .9rem; font-size: .8rem; }
   .hero { padding-block-start: calc(var(--header-h) + var(--topbar-h) + 1.8rem); min-height: auto; }
@@ -2281,7 +2362,10 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 [data-theme='dark'] .faq__q { color: #F2F6FA; }
 [data-theme='dark'] .faq__item.is-open .faq__q .icon { color: var(--brand-ink); }
 [data-theme='dark'] .btn--whatsapp { color: #2FD694; }
+[data-theme='dark'] .btn--ble { color: #3ADFBB; background: rgba(10, 202, 155, .12); border-color: rgba(10, 202, 155, .4); }
+[data-theme='dark'] .btn--ble:hover { color: #fff; }
 [data-theme='dark'] .office-card__wa { color: #2FD694; }
+[data-theme='dark'] .office-card__ble { color: #3ADFBB; background: rgba(10, 202, 155, .12); }
 [data-theme='dark'] .field input::placeholder,
 [data-theme='dark'] .field textarea::placeholder { color: #6E8290; }
 [data-theme='dark'] .field input, [data-theme='dark'] .field select, [data-theme='dark'] .field textarea { color: #E6ECF1; }

@@ -464,6 +464,15 @@ Object.keys(validators).forEach((id) => {
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+
+  /* honeypot — bots fill the hidden field, humans never see it */
+  const honeypot = $('#fCompany');
+  if (honeypot && honeypot.value.trim() !== '') {
+    form.hidden = true;
+    successBox.hidden = false;
+    return;
+  }
+
   let firstInvalid = null;
   Object.keys(validators).forEach((id) => {
     const input = document.getElementById(id);
@@ -480,15 +489,24 @@ form.addEventListener('submit', (e) => {
   submitBtn.classList.add('is-loading');
   submitBtn.querySelector('span').textContent = 'در حال ارسال…';
 
-  /* static site: simulate dispatch, then show success + WhatsApp handoff */
+  /* static site: build the message, then hand it over to the chosen messenger */
   const data = new FormData(form);
+  const channel = data.get('channel') === 'ble' ? 'ble' : 'whatsapp';
   const text =
     `درخواست تماس از سایت:%0A` +
     `نام: ${encodeURIComponent(data.get('name'))}%0A` +
     `شماره: ${encodeURIComponent(normalizeDigits(data.get('phone')))}%0A` +
     `موضوع: ${encodeURIComponent(data.get('topic'))}%0A` +
     `پیام: ${encodeURIComponent(data.get('message'))}`;
-  $('#waFollowUp').href = `https://wa.me/989179522664?text=${text}`;
+
+  const waLink = $('#waFollowUp');
+  const bleLink = $('#bleFollowUp');
+  if (waLink) waLink.href = `https://wa.me/989179522664?text=${text}`;
+  if (bleLink) bleLink.href = `https://ble.ir/+989179522664?text=${text}`;
+  [waLink, bleLink].forEach((el) => {
+    if (!el) return;
+    el.classList.toggle('is-selected', el === (channel === 'ble' ? bleLink : waLink));
+  });
 
   setTimeout(() => {
     submitBtn.classList.remove('is-loading');

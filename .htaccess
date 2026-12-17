@@ -1,0 +1,80 @@
+# =====================================================================
+#  ابدام اپتیک — ebdam.ir
+#  سازگار با LiteSpeed / Apache (mod_rewrite)
+#  پیش از آپلود: نام دامنه و مسیرها را با تنظیمات هاست خود بررسی کنید.
+# =====================================================================
+
+# ---------- 1) ریدایرکت به دامنه اصلی + HTTPS ----------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # اگر روی www اجرا شد، به نسخه بدون www منتقل شود
+  RewriteCond %{HTTP_HOST} ^www\.ebdam\.ir$ [NC]
+  RewriteRule ^ https://ebdam.ir%{REQUEST_URI} [R=301,L]
+
+  # اجبار HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://ebdam.ir%{REQUEST_URI} [R=301,L]
+
+  # مسیرهای قدیمی GitHub Pages (/webiox/...) به ریشه سایت
+  RewriteRule ^webiox/?(.*)$ /$1 [R=301,L]
+</IfModule>
+
+# ---------- 2) صفحه خطای اختصاصی ----------
+ErrorDocument 404 /404.html
+
+# ---------- 3) کش و فشرده‌سازی ----------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html                "access plus 1 hour"
+  ExpiresByType text/css                 "access plus 1 year"
+  ExpiresByType application/javascript   "access plus 1 year"
+  ExpiresByType image/webp               "access plus 1 year"
+  ExpiresByType image/png                "access plus 1 year"
+  ExpiresByType image/svg+xml            "access plus 1 year"
+  ExpiresByType font/woff2               "access plus 1 year"
+  ExpiresByType application/manifest+json "access plus 1 week"
+  ExpiresByType application/xml           "access plus 1 week"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE application/manifest+json image/svg+xml
+</IfModule>
+
+# ---------- 4) هدرهای امنیتی و کارایی ----------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  # منابع خارجی (اینماد، باسلام، واتساپ، بله)
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://trustseal.enamad.ir https://file-gw*.ble.ir; script-src 'self' 'unsafe-inline' https://trustseal.enamad.ir; style-src 'self' 'unsafe-inline' https://trustseal.enamad.ir; font-src 'self'; frame-src https://trustseal.enamad.ir; connect-src 'self'; base-uri 'self'; form-action 'self' https://wa.me https://ble.ir"
+</IfModule>
+
+# ---------- 5) کش سمت کلاینت برای فایل‌های نسخه‌دار ----------
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|webp|png|svg|jpg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>
+
+# ---------- 6) MIME types برای فونت و آیکون‌ها ----------
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+</IfModule>
+
+# ---------- 7) جلوگیری از دسترسی به فایل‌های حساس ----------
+<FilesMatch "^(\.env|\.git|composer\.(json|lock)|.*\.log)$">
+  Require all denied
+</FilesMatch>
