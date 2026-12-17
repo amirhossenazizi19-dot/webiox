@@ -12,8 +12,9 @@ ErrorDocument 404 /404.html
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html                "access plus 1 hour"
-  ExpiresByType text/css                 "access plus 1 year"
-  ExpiresByType application/javascript   "access plus 1 year"
+  # 2026: css/js بدون هش نام فایل هستند → کش کوتاه برای انتشار سریع بروزرسانی‌ها
+  ExpiresByType text/css                 "access plus 10 minutes"
+  ExpiresByType application/javascript   "access plus 10 minutes"
   ExpiresByType image/webp               "access plus 1 year"
   ExpiresByType image/png                "access plus 1 year"
   ExpiresByType image/svg+xml            "access plus 1 year"
@@ -40,8 +41,10 @@ ErrorDocument 404 /404.html
 
 # ---------- 4) کش سمت کلاینت برای فایل‌های نسخه‌دار ----------
 <IfModule mod_headers.c>
+  # 2026: css/js با query string نسخه‌دار می‌شوند (?v=...) ولی برای اطمینان از
+  # انتشار سریع بروزرسانی‌ها، کش ۱۰ دقیقه‌ای + must-revalidate
   <FilesMatch "\.(css|js)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
+    Header set Cache-Control "public, max-age=600, must-revalidate"
   </FilesMatch>
   <FilesMatch "\.(woff2|webp|png|svg|jpg)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
@@ -62,3 +65,11 @@ ErrorDocument 404 /404.html
 <FilesMatch "^(\.env|\.git|composer\.(json|lock)|.*\.log)$">
   Require all denied
 </FilesMatch>
+
+# ---------- 7) Service Worker (2026) ----------
+# sw.js و llms.txt باید همیشه تازه باشند تا بروزرسانی‌ها فوراً اعمال شوند
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|llms\.txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
