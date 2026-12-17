@@ -30,7 +30,7 @@ self.addEventListener('install', (event) => {
     await Promise.all(PRECACHE.map(async (p) => {
       try { await cache.add(new Request(url(p), { cache: 'reload' })); }
       catch (e) { /* ignore individual failures */ }
-    })));
+    }));
     await self.skipWaiting();
   })());
 });
