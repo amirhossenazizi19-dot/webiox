@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.20';
+const VERSION = 'ebdam-2026.12.22';
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
@@ -16,6 +16,7 @@ const PRECACHE = [
   'offline.html',
   'css/styles.min.css',
   'css/2026-updates.css',
+  'css/redesign.css',
   'js/main.min.js',
   'manifest.json',
   'assets/fonts/noto-sans-arabic-arabic-wght.woff2',
