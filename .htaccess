@@ -1,30 +1,14 @@
 # =====================================================================
-#  ابدام اپتیک — ebdam.ir
-#  سازگار با LiteSpeed / Apache (mod_rewrite)
-#  پیش از آپلود: نام دامنه و مسیرها را با تنظیمات هاست خود بررسی کنید.
+#  ابدام اپتیک — EBDAM OPTIC
+#  تنظیمات اختیاری سرور (LiteSpeed / Apache) — روی GitHub Pages نادیده گرفته می‌شود
+#  دامنهٔ فعال فعلی: GitHub Pages (amirhossenazizi19-dot.github.io/webiox)
+#  این فایل هیچ ریدایرکتی به دامنهٔ دیگری انجام نمی‌دهد.
 # =====================================================================
 
-# ---------- 1) ریدایرکت به دامنه اصلی + HTTPS ----------
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-
-  # اگر روی www اجرا شد، به نسخه بدون www منتقل شود
-  RewriteCond %{HTTP_HOST} ^www\.ebdam\.ir$ [NC]
-  RewriteRule ^ https://ebdam.ir%{REQUEST_URI} [R=301,L]
-
-  # اجبار HTTPS
-  RewriteCond %{HTTPS} !=on
-  RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  RewriteRule ^ https://ebdam.ir%{REQUEST_URI} [R=301,L]
-
-  # مسیرهای قدیمی GitHub Pages (/webiox/...) به ریشه سایت
-  RewriteRule ^webiox/?(.*)$ /$1 [R=301,L]
-</IfModule>
-
-# ---------- 2) صفحه خطای اختصاصی ----------
+# ---------- 1) صفحه خطای اختصاصی ----------
 ErrorDocument 404 /404.html
 
-# ---------- 3) کش و فشرده‌سازی ----------
+# ---------- 2) کش و فشرده‌سازی ----------
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html                "access plus 1 hour"
@@ -44,7 +28,7 @@ ErrorDocument 404 /404.html
   AddOutputFilterByType DEFLATE application/manifest+json image/svg+xml
 </IfModule>
 
-# ---------- 4) هدرهای امنیتی و کارایی ----------
+# ---------- 3) هدرهای امنیتی و کارایی ----------
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
@@ -54,7 +38,7 @@ ErrorDocument 404 /404.html
   Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://trustseal.enamad.ir https://file-gw*.ble.ir; script-src 'self' 'unsafe-inline' https://trustseal.enamad.ir; style-src 'self' 'unsafe-inline' https://trustseal.enamad.ir; font-src 'self'; frame-src https://trustseal.enamad.ir; connect-src 'self'; base-uri 'self'; form-action 'self' https://wa.me https://ble.ir"
 </IfModule>
 
-# ---------- 5) کش سمت کلاینت برای فایل‌های نسخه‌دار ----------
+# ---------- 4) کش سمت کلاینت برای فایل‌های نسخه‌دار ----------
 <IfModule mod_headers.c>
   <FilesMatch "\.(css|js)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
@@ -67,14 +51,14 @@ ErrorDocument 404 /404.html
   </FilesMatch>
 </IfModule>
 
-# ---------- 6) MIME types برای فونت و آیکون‌ها ----------
+# ---------- 5) MIME types برای فونت و آیکون‌ها ----------
 <IfModule mod_mime.c>
   AddType font/woff2 .woff2
   AddType image/webp .webp
   AddType image/svg+xml .svg
 </IfModule>
 
-# ---------- 7) جلوگیری از دسترسی به فایل‌های حساس ----------
+# ---------- 6) جلوگیری از دسترسی به فایل‌های حساس ----------
 <FilesMatch "^(\.env|\.git|composer\.(json|lock)|.*\.log)$">
   Require all denied
 </FilesMatch>

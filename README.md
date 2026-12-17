@@ -1,7 +1,12 @@
-# ابدام اپتیک | EBDAM OPTIC — نسخه نهایی دامنه `ebdam.ir`
+# ابدام اپتیک | EBDAM OPTIC — نسخه نهایی (آدرس فعال: GitHub Pages)
 
-این پوشه خروجی نهایی و آمادهٔ آپلود روی هاست دامنه **https://ebdam.ir** است.
-ساختار: `index.html` و صفحات، `css/`، `js/`، `assets/`، به‌همراه `robots.txt`، `sitemap.xml`، `manifest.json`، `CNAME` و `.htaccess`.
+این پوشه خروجی نهایی سایت ابدام اپتیک است و در حال حاضر روی **GitHub Pages** منتشر می‌شود:
+**https://amirhossenazizi19-dot.github.io/webiox/**
+ساختار: `index.html` و صفحات، `css/`، `js/`، `assets/`، به‌همراه `robots.txt`، `sitemap.xml`، `manifest.json` و `.htaccess`.
+
+> **توجه:** فایل `CNAME` عمداً وجود ندارد و هیچ ریدایرکتی به دامنهٔ دیگری تنظیم نشده است؛
+> آدرس فعال سایت همین GitHub Pages است. اگر بعداً دامنهٔ اختصاصی اضافه شد، ابتدا
+> `CNAME` را بسازید و سپس canonical / sitemap / robots را به همان دامنه تغییر دهید.
 
 ---
 
@@ -44,10 +49,11 @@
 - تولتیپ دکمه‌های شناور فقط با hover نمایش داده می‌شود و روی موبایل به متن معلق تبدیل نمی‌شود.
 
 ### ۵) دامنه و زیرساخت
-- همهٔ آدرس‌ها از `amirhossenazizi19-dot.github.io/webiox` به `https://ebdam.ir` تغییر کرد (canonical، OG، Twitter، JSON-LD، sitemap، robots، manifest).
-- فایل **`CNAME`** برای اتصال دامنه به مخزن GitHub اضافه شد.
-- فایل **`.htaccess`** (سازگار با LiteSpeed و Apache): اجبار HTTPS، ریدایرکت `www` → دامنهٔ اصلی، ریدایرکت مسیرهای قدیمی `/webiox/...`، صفحهٔ خطای اختصاصی 404، کش و فشرده‌سازی فایل‌ها، هدرهای امنیتی و CSP، و MIME مربوط به فونت و WebP.
-- نشان اعتماد (اینماد) با کد `7770358` در همهٔ صفحات برقرار است؛ فقط لازم است در پنل اینماد، دامنهٔ `ebdam.ir` ثبت/تأیید شود.
+- همهٔ آدرس‌های داخلی سایت روی آدرس فعال **GitHub Pages** تنظیم شده‌اند:
+  `https://amirhossenazizi19-dot.github.io/webiox/` (canonical، OG، Twitter، JSON-LD، sitemap، robots، manifest).
+- فایل **`CNAME` حذف شد** تا سایت روی دامنهٔ `github.io` منتشر شود و به دامنهٔ دیگری ریدایرکت نشود.
+- فایل **`.htaccess`** (سازگار با LiteSpeed و Apache) اکنون **بدون هیچ ریدایرکت دامنه‌ای** است و فقط شامل صفحهٔ خطای اختصاصی 404، کش و فشرده‌سازی فایل‌ها، هدرهای امنیتی و CSP، و MIME مربوط به فونت و WebP است. (روی GitHub Pages این فایل نادیده گرفته می‌شود و فقط برای آپلود روی هاست مفید است.)
+- نشان اعتماد (اینماد) با کد `7770358` در همهٔ صفحات برقرار است.
 
 ### ۶) سرعت
 - تصاویر به `WebP` با `loading="lazy"` و `decoding="async"`؛ فایل‌های CSS و JS دوباره **minify** شدند (`styles.min.css`، `main.min.js`) و نسخهٔ کش‌بusting به `?v=20261217` تغییر کرد.
@@ -55,13 +61,19 @@
 
 ---
 
-## راهنمای آپلود
+## راهنمای انتشار
 
-1. کل محتویات این پوشه (شامل پوشه‌های `assets`، `css`، `js` و فایل‌های `.htaccess` و `CNAME`) را در ریشهٔ `public_html` هاست کپی کنید.
-2. اگر هاست LiteSpeed/Apache است، فایل `.htaccess` باید کنار `index.html` باشد.
-3. اگر هاست Nginx است، بخش «ریدایرکت و کش» از `.htaccess` را به کانفیگ Nginx تبدیل کنید (نمونهٔ آماده در همین README نیست — از پشتیبانی هاست بخواهید).
-4. در مخزن GitHub، فایل `CNAME` را کامیت کنید و در `Settings → Pages` گزینهٔ **Enforce HTTPS** را روشن کنید تا آدرس‌های قدیمی `github.io` به دامنهٔ جدید هدایت شوند.
-5. پس از انتشار، در [Google Search Console](https://search.google.com/search-console) آدرس `https://ebdam.ir/sitemap.xml` ثبت و در [Bing Webmaster](https://www.bing.com/webmasters) هم ثبت شود.
+**GitHub Pages (وضعیت فعلی):**
+1. فایل‌ها را در ریشهٔ مخزن `amirhossenazizi19-dot/webiox` کامیت کنید (`git add -A && git commit -m "…" && git push origin main`).
+2. در `Settings → Pages` منبع انتشار روی `main / (root)` باشد.
+3. آدرس سایت: `https://amirhossenazizi19-dot.github.io/webiox/`
+4. در [Google Search Console](https://search.google.com/search-console) آدرس `https://amirhossenazizi19-dot.github.io/webiox/sitemap.xml` ثبت شود.
+
+**اگر بعداً دامنهٔ اختصاصی اضافه شد:**
+1. فایل `CNAME` با نام دامنه ساخته و کامیت شود.
+2. در `Settings → Pages` گزینهٔ **Enforce HTTPS** روشن شود.
+3. یک‌باره در همهٔ فایل‌های HTML، `sitemap.xml`، `robots.txt` و `manifest.json` دامنهٔ جدید جایگزین شود.
+4. در پنل اینماد، دامنهٔ جدید ثبت و تأیید شود.
 
 ---
 
@@ -76,8 +88,7 @@
 | `js/main.min.js` | نسخهٔ minify و بارگذاری‌شده در سایت |
 | `assets/fonts/` | Noto Sans Arabic (variable, woff2) |
 | `assets/img/` | تصاویر WebP + آیکون‌های PWA |
-| `.htaccess` | کش، امنیت، ریدایرکت‌ها و صفحهٔ ۴۰۴ |
-| `sitemap.xml` / `robots.txt` | نقشهٔ سایت و دسترسی ربات‌ها روی دامنهٔ جدید |
-| `CNAME` | اتصال دامنهٔ `ebdam.ir` به مخزن GitHub |
+| `.htaccess` | کش، امنیت و صفحهٔ ۴۰۴ (بدون ریدایرکت دامنه) |
+| `sitemap.xml` / `robots.txt` | نقشهٔ سایت و دسترسی ربات‌ها روی آدرس GitHub Pages |
 
 > پشتیبان کامل نسخهٔ قبل از تغییرات در پوشهٔ `backup-original-20261217` کنار این پوشه نگهداری شده است.

@@ -5,4 +5,4 @@ Allow: /
 Disallow: /backup/
 Disallow: /tools/
 
-Sitemap: https://ebdam.ir/sitemap.xml
+Sitemap: https://amirhossenazizi19-dot.github.io/webiox/sitemap.xml
