@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.31'; // bumped for the scrolling-perf update
+const VERSION = 'ebdam-2026.12.32'; // perf pass 2: scroll/motion jank fixes
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
