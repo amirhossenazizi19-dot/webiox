@@ -375,7 +375,7 @@
           <div class="contact__form-wrap" data-reveal="left">
             <form class="contact-form" id="contactForm" novalidate>
               <h3>فرم درخواست تماس</h3>
-              <p class="contact-form__hint">فرم زیر را پر کنید؛ پیام شما همراه نام و شمارهٔ تماس، برای ارسال در واتساپ یا بله آماده می‌شود.</p>
+              <p class="contact-form__hint">فرم را کامل پر کنید؛ پس از ارسال، مشخصات شما برای کارشناسان ابدام اپتیک ایمیل می‌شود و یک ایمیل رسمی تأیید به آدرس ایمیل شما ارسال خواهد شد. پیام شما همچنین برای ارسال در واتساپ یا بله آماده می‌شود.</p>
 
               <div class="field field--hp" aria-hidden="true">
                 <label for="fCompany">نام شرکت</label>
@@ -388,9 +388,68 @@
               </div>
 
               <div class="field">
+                <label for="fEmail">ایمیل <i>*</i></label>
+                <input type="email" id="fEmail" name="email" inputmode="email" autocomplete="email" placeholder="مثلاً: name@example.com" dir="ltr" />
+                <span class="field__error" data-error-for="fEmail"></span>
+              </div>
+
+              <div class="field">
                 <label for="fPhone">شماره تماس <i>*</i></label>
                 <input type="tel" id="fPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" />
                 <span class="field__error" data-error-for="fPhone"></span>
+              </div>
+
+              <div class="field">
+                <label for="fCity">شهر <i>*</i></label>
+                <input type="text" id="fCity" name="city" autocomplete="address-level2" placeholder="مثلاً: شیراز" />
+                <span class="field__error" data-error-for="fCity"></span>
+              </div>
+
+              <div class="field">
+                <label for="fProvince">استان <i>*</i></label>
+                <div class="select-wrap">
+                  <select id="fProvince" name="province">
+                    <option value="">انتخاب کنید…</option>
+                    <option>آذربایجان شرقی</option>
+                    <option>آذربایجان غربی</option>
+                    <option>اردبیل</option>
+                    <option>اصفهان</option>
+                    <option>البرز</option>
+                    <option>ایلام</option>
+                    <option>بوشهر</option>
+                    <option>تهران</option>
+                    <option>چهارمحال و بختیاری</option>
+                    <option>خراسان جنوبی</option>
+                    <option>خراسان رضوی</option>
+                    <option>خراسان شمالی</option>
+                    <option>خوزستان</option>
+                    <option>زنجان</option>
+                    <option>سمنان</option>
+                    <option>سیستان و بلوچستان</option>
+                    <option>فارس</option>
+                    <option>قزوین</option>
+                    <option>قم</option>
+                    <option>کردستان</option>
+                    <option>کرمان</option>
+                    <option>کرمانشاه</option>
+                    <option>کهگیلویه و بویراحمد</option>
+                    <option>گلستان</option>
+                    <option>گیلان</option>
+                    <option>لرستان</option>
+                    <option>مازندران</option>
+                    <option>مرکزی</option>
+                    <option>هرمزگان</option>
+                    <option>همدان</option>
+                    <option>یزد</option>
+                  </select>
+                  <svg class="icon"><use href="#i-chevron-left"/></svg>
+                </div>
+                <span class="field__error" data-error-for="fProvince"></span>
+              </div>
+
+              <div class="field">
+                <label for="fAddress">آدرس (اختیاری)</label>
+                <input type="text" id="fAddress" name="address" autocomplete="street-address" placeholder="نشانی فروشگاه یا کارگاه" />
               </div>
 
               <div class="field">
@@ -418,6 +477,20 @@
               </div>
 
               <div class="field">
+                <label for="fCoop">نوع همکاری</label>
+                <div class="select-wrap">
+                  <select id="fCoop" name="coop">
+                    <option value="optical-shop">عینک‌فروشی</option>
+                    <option value="workshop">کارگاه تراش عینک</option>
+                    <option value="clinic">کلینیک بینایی‌سنجی</option>
+                    <option value="personal">استفاده شخصی</option>
+                    <option value="other-corp">سایر</option>
+                  </select>
+                  <svg class="icon"><use href="#i-chevron-left"/></svg>
+                </div>
+              </div>
+
+              <div class="field">
                 <label for="fMessage">متن پیام <i>*</i></label>
                 <textarea id="fMessage" name="message" rows="4" placeholder="درخواست خود را به‌طور خلاصه بنویسید…"></textarea>
                 <span class="field__error" data-error-for="fMessage"></span>
@@ -427,13 +500,25 @@
                 <svg class="icon"><use href="#i-send"/></svg>
                 <span>ارسال درخواست تماس</span>
               </button>
-              <p class="contact-form__privacy">اطلاعات شما فقط برای تماس با شما استفاده می‌شود.</p>
+              <p class="contact-form__privacy">اطلاعات شما فقط برای تماس با شما استفاده می‌شود؛ ارسال ایمیل از طریق سرویس FormSubmit انجام می‌شود و در اختیار اشخاص ثالث دیگر قرار نمی‌گیرد.</p>
             </form>
+
+            <div class="form-error" id="formError" hidden>
+              <span class="form-error__icon"><svg class="icon"><use href="#i-close"/></svg></span>
+              <h3>ارسال ایمیل انجام نشد</h3>
+              <p>به‌دلیل خطای شبکه، ایمیل ثبت نشد. لطفاً دوباره تلاش کنید یا از راه‌های زیر مستقیم پیام دهید.</p>
+              <div class="form-error__fallback">
+                <a class="btn btn--whatsapp" id="errWaLink" href="https://wa.me/989179522664" target="_blank" rel="noopener"><svg class="icon"><use href="#i-whatsapp"/></svg> واتساپ</a>
+                <a class="btn btn--ble" id="errBleLink" href="https://ble.ir/+989179522664" target="_blank" rel="noopener"><svg class="icon"><use href="#i-ble"/></svg> بله</a>
+                <a class="btn btn--ghost" href="tel:+989179522664"><svg class="icon"><use href="#i-phone"/></svg> ۰۹۱۷-۹۵۲۲۶۶۴</a>
+              </div>
+              <button type="button" class="btn btn--ghost" id="formRetry">تلاش دوباره</button>
+            </div>
 
             <div class="form-success" id="formSuccess" hidden>
               <span class="form-success__icon"><svg class="icon"><use href="#i-check"/></svg></span>
-              <h3>پیام شما برای ارسال آماده شد</h3>
-              <p>برای ارسال به کارشناسان ابدام اپتیک، دکمهٔ پایین را بزنید؛ پیام همراه مشخصات تماس شما ارسال می‌شود.</p>
+              <h3>درخواست شما ثبت شد</h3>
+              <p>مشخصات کامل شما برای کارشناسان ابدام اپتیک ایمیل شد و یک ایمیل رسمی تأیید به آدرس ایمیل شما ارسال می‌شود. برای پیگیری فوری می‌توانید از دکمه‌های زیر استفاده کنید.</p>
               <a class="btn btn--whatsapp" id="waFollowUp" href="https://wa.me/989179522664" target="_blank" rel="noopener">
                 <svg class="icon"><use href="#i-whatsapp"/></svg> یا فوراً در واتساپ پیام دهید
               </a>
@@ -537,7 +622,7 @@
           <h3>خدمات ما</h3>
           <ul class="footer__links">
             <li><a href="services.html">معاینه و بینایی‌سنجی</a></li>
-            <li><a href="services.html">عدسی طبی و آفتابی</a></li>
+            <li><a href="lens.html">عدسی طبی و آفتابی</a></li>
             <li><a href="services.html">تراش و ساخت عینک</a></li>
             <li><a href="services.html">تعمیر تخصصی فریم</a></li>
             <li><a href="services.html">رنگ‌آمیزی عدسی</a></li>
@@ -556,7 +641,7 @@
             <li><svg class="icon"><use href="#i-instagram"/></svg><a href="https://instagram.com/ebdamoptic" target="_blank" rel="noopener"><bdi dir="ltr">@ebdamoptic</bdi></a></li>
           </ul>
           <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=7770358&Code=yNyfeieUGTHQtTMtZW7qVn1pBDcfhoJj' class="enamad">
-            <img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=7770358&Code=yNyfeieUGTHQtTMtZW7qVn1pBDcfhoJj' alt='' style='cursor:pointer' code='yNyfeieUGTHQtTMtZW7qVn1pBDcfhoJj' loading="lazy" class="enamad__img" />
+            <img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=7770358&Code=yNyfeieUGTHQtTMtZW7qVn1pBDcfhoJj' alt='نماد اعتماد الکترونیکی ابدام اپتیک' style='cursor:pointer' code='yNyfeieUGTHQtTMtZW7qVn1pBDcfhoJj' loading="lazy" class="enamad__img" />
           </a>
         </div>
       </div>
