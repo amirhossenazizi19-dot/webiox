@@ -7,6 +7,7 @@ export function initFilters() {
   if (!filterChips.length || !frameCards.length) return;
 
   filterChips.forEach((chip) => {
+    chip.setAttribute('aria-pressed', String(chip.classList.contains('is-active')));
     chip.addEventListener('click', () => {
       filterChips.forEach((c) => {
         c.classList.remove('is-active');

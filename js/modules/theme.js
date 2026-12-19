@@ -7,6 +7,8 @@ export function initTheme() {
   function applyTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
     try { localStorage.setItem('ebdam-theme', t); } catch (e) { /* private mode */ }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0C1117' : '#F9FBFF');
     themeBtns.forEach((b) => {
       const label = t === 'dark' ? 'حالت روز' : 'حالت شب';
       b.setAttribute('aria-label', label);
@@ -15,7 +17,7 @@ export function initTheme() {
   }
 
   const storedTheme = (() => {
-    try { return localStorage.getItem('ebdam-theme'); } catch (e) { return null; }
+    try { localStorage.getItem('ebdam-theme'); } catch (e) { return null; }
   })();
   applyTheme(storedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
