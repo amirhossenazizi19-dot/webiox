@@ -8,9 +8,11 @@ export function initFilters() {
 
   filterChips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      filterChips.forEach((c) => c.classList.remove('is-active'));
+      filterChips.forEach((c) => {
+        c.classList.remove('is-active');
+        c.setAttribute('aria-pressed', String(c === chip));
+      });
       chip.classList.add('is-active');
-      chip.setAttribute('aria-pressed', 'true');
       const f = chip.dataset.filter;
       frameCards.forEach((card) => {
         const cats = card.dataset.cat.split(' ');

@@ -5,7 +5,16 @@
    styles.min.css + 2026-updates.css — this layer wins.
    All motion is gated by prefers-reduced-motion / pointer:fine.
 
-   PERF PASS (scrolling/motion jank fixes, look preserved):
+   PERF PASS 2 (intermittent scroll/motion jank, look preserved):
+   - aurora: removed blur + will-change on the fixed full-viewport layer
+   - orbs: removed blur(70px/36px) + will-change (gradients are soft already)
+   - hero blob: removed blur(18px)
+   - backdrop-filter dropped on scrolling/fixed small surfaces
+     (hero stats, badges, chips, FABs, toast) — kept only on the
+     fixed navbar, lightbox and popover (single thin surface)
+   - scroll-driven entrances: translate+opacity only (no per-frame
+     3D re-raster of entering grids)
+   PERF PASS 1 (scrolling/motion jank fixes, look preserved):
    - no background-attachment:fixed (full-page repaint per frame)
    - grain overlay: no mix-blend-mode (full-viewport blend per frame)
    - grid cards: opaque glass tint instead of backdrop-filter
@@ -77,7 +86,13 @@ body {
      repaint on every scroll frame. The fixed aurora layer below
      (body::before) keeps the persistent atmosphere instead. */
 }
-/* slow drifting aurora blobs (GPU transforms only) */
+/* slow drifting aurora blobs (GPU transforms only).
+   PERF: no filter:blur here — the radial gradients are already soft,
+   and blur on a fixed layer larger than the viewport (144% area)
+   forced a huge re-raster + full-screen composite on every scroll
+   frame (the "scrolling sometimes really slow" symptom).
+   PERF: no will-change — the slow animation promotes itself only
+   while running; a permanent layer this big pressured GPU memory. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 780px) {
   body::before {
     content: '';
@@ -86,12 +101,10 @@ body {
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(26rem 20rem at 22% 24%, var(--aur-1), transparent 62%),
-      radial-gradient(24rem 18rem at 78% 12%, var(--aur-2), transparent 62%),
-      radial-gradient(28rem 22rem at 64% 82%, var(--aur-4), transparent 62%),
-      radial-gradient(24rem 18rem at 12% 76%, var(--aur-3), transparent 62%);
-    filter: blur(30px);
-    will-change: transform;
+      radial-gradient(26rem 20rem at 22% 24%, var(--aur-1), transparent 58%),
+      radial-gradient(24rem 18rem at 78% 12%, var(--aur-2), transparent 58%),
+      radial-gradient(28rem 22rem at 64% 82%, var(--aur-4), transparent 58%),
+      radial-gradient(24rem 18rem at 12% 76%, var(--aur-3), transparent 58%);
     animation: auroraDrift 26s ease-in-out infinite alternate;
   }
 }
@@ -140,12 +153,15 @@ body::after {
   text-shadow: 0 0 34px rgba(0, 255, 114, .35);
 }
 
-/* kicker + chip → glass pills */
+/* kicker + chip → glass pills
+   PERF: opaque tint instead of backdrop-filter — these pills scroll
+   with the page (4+ per page) and re-filtered the backdrop on every
+   scroll frame */
 .kicker,
 .hero .chip {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--glass-bg-strong);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid rgba(0, 255, 114, .4);
   box-shadow: 0 6px 22px -12px rgba(0, 160, 80, .4);
 }
@@ -176,6 +192,8 @@ body::after {
   animation: haloSpin 14s linear infinite;
   pointer-events: none;
 }
+/* PERF: no filter on the blob — radial gradients are already soft;
+   blur + transform animation re-rastered this layer every frame. */
 .hero__visual::after {
   content: '';
   position: absolute;
@@ -183,9 +201,8 @@ body::after {
   border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%;
   translate: 0 0 -140px;
   background:
-    radial-gradient(closest-side, var(--aur-1), transparent 70%),
-    radial-gradient(closest-side at 70% 70%, var(--aur-2), transparent 72%);
-  filter: blur(18px);
+    radial-gradient(closest-side, var(--aur-1), transparent 66%),
+    radial-gradient(closest-side at 70% 70%, var(--aur-2), transparent 70%);
   animation: blobMorph 11s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -218,7 +235,11 @@ body::after {
   -webkit-mask-image: radial-gradient(70% 62% at 50% 38%, #000 30%, transparent 78%);
   mask-image: radial-gradient(70% 62% at 50% 38%, #000 30%, transparent 78%);
 }
-.orb { opacity: .6; filter: blur(36px); }
+/* PERF: no filter:blur — styles.css blurred these 220–420px orbs
+   with 70px blur + will-change:transform; the gradients already fade
+   to transparent, so blur added 4 huge raster layers with no visible
+   benefit (biggest single GPU cost on every page load). */
+.orb { opacity: .6; filter: none; will-change: auto; }
 .orb--1 { scale: 1.1; }
 .orb--2 { scale: 1.06; }
 
@@ -226,9 +247,10 @@ body::after {
 .hero__stats { gap: .8rem; }
 .hero__stats .stat {
   position: relative;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  /* PERF: opaque-ish tint instead of backdrop-filter — these tiles
+     scroll WITH the page, so their blurred backdrop was re-filtered
+     on every scroll frame while visible */
+  background: var(--glass-bg-strong);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: .85rem .7rem .7rem;
@@ -370,9 +392,8 @@ body::after {
   }
 }
 .frame-card__badge {
-  background: color-mix(in oklab, var(--paper) 78%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  /* PERF: opaque tint instead of backdrop-filter (scrolls with page) */
+  background: color-mix(in oklab, var(--paper) 88%, transparent);
 }
 /* soft variant keeps its dark pill → neon text stays readable in day mode */
 .frame-card__badge--soft {
@@ -596,18 +617,26 @@ body::after {
    ------------------------------------------------------------ */
 .float-chip {
   translate: 0 0 110px;
-  /* chip glass is always dark → force light text in BOTH themes */
+  /* chip glass is always dark → force light text in BOTH themes.
+     PERF: opaque tint instead of backdrop-filter (scrolls with page);
+     also cancels the base styles.css blur(12px) */
   color: #F2F8F5;
-  background: color-mix(in oklab, var(--night-900) 82%, transparent);
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  background: color-mix(in oklab, var(--night-900) 90%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid rgba(0, 255, 114, .45);
   box-shadow: 0 20px 44px -18px rgba(0, 20, 12, .7);
 }
-.fab--main, .fab--mini, .fab--tel, .to-top {
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+/* PERF: FABs are small fixed elements, but each one re-filtered its
+   backdrop on every scroll frame; their own tint is near-opaque, so
+   the blur is dropped everywhere except the (thin) fixed navbar. */
+.fab--main, .fab--mini, .fab--tel, .to-top, .btn--glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
+/* btn--glass loses its blur → keep it opaque enough to stay readable */
+.btn--glass { background: rgba(255, 255, 255, .85); }
+[data-theme='dark'] .btn--glass { background: color-mix(in oklab, var(--paper) 86%, transparent); }
 .to-top {
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-line);
@@ -645,11 +674,15 @@ select:focus {
    14) SCROLL-DRIVEN 3D ENTRANCES
    (redefines the sd-* keyframes from 2026-updates.css with depth;
     same names → later definition wins)
+   PERF: translate + opacity only. The previous rotateX/rotateY/
+   scale variants made every entering card re-raster with 3D
+   transforms on EVERY scroll frame of its entry range — with a
+   grid of 8–12 cards that painted the whole grid per frame.
    ------------------------------------------------------------ */
-@keyframes sd-up    { from { opacity: 0; transform: translateY(46px) rotateX(10deg) scale(.97); } to { opacity: 1; transform: none; } }
-@keyframes sd-zoom  { from { opacity: 0; transform: scale(.9) rotateX(8deg); }                      to { opacity: 1; transform: none; } }
-@keyframes sd-right { from { opacity: 0; transform: translateX(56px) rotateY(-8deg); }              to { opacity: 1; transform: none; } }
-@keyframes sd-left  { from { opacity: 0; transform: translateX(-56px) rotateY(8deg); }              to { opacity: 1; transform: none; } }
+@keyframes sd-up    { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
+@keyframes sd-zoom  { from { opacity: 0; transform: scale(.96); }      to { opacity: 1; transform: none; } }
+@keyframes sd-right { from { opacity: 0; transform: translateX(56px); } to { opacity: 1; transform: none; } }
+@keyframes sd-left  { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
 
 /* ------------------------------------------------------------
    14b) REVEAL LAYERS — styles.css puts will-change on every
@@ -684,11 +717,9 @@ html { scrollbar-width: thin; scrollbar-color: var(--brand-deep) transparent; }
 }
 ::-webkit-scrollbar-track { background: transparent; }
 
-/* toast glass */
+/* toast — opaque tint (PERF: no backdrop-filter) */
 .toast {
   background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-line);
 }
 
