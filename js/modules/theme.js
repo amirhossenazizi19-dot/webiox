@@ -17,7 +17,7 @@ export function initTheme() {
   }
 
   const storedTheme = (() => {
-    try { localStorage.getItem('ebdam-theme'); } catch (e) { return null; }
+    try { return localStorage.getItem('ebdam-theme'); } catch (e) { return null; }
   })();
   applyTheme(storedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
