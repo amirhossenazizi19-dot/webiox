@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.33'; // bumped for the contact-form e-mail delivery chain
+const VERSION = 'ebdam-2026.12.34'; // bumped for network-first CSS/JS + update reload
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
@@ -95,16 +95,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* css/js: stale-while-revalidate */
+  /* css/js: network-first, cache fallback.
+     Was stale-while-revalidate: after a deploy the FIRST page load still ran
+     the previous build (e.g. the old contact-form script), so visitors hit a
+     broken form until they reloaded a second time. The files are small and
+     the service worker keeps a warm cache for offline use, so network-first
+     is the better trade here. */
   if (req.destination === 'style' || req.destination === 'script') {
     event.respondWith((async () => {
       const cache = await caches.open(VERSION);
-      const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req).then((res) => {
-        if (res.ok) cache.put(req, res.clone());
-        return res;
-      }).catch(() => null);
-      return cached || (await network) || Response.error();
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) cache.put(req, fresh.clone());
+        return fresh;
+      } catch (e) {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        return cached || Response.error();
+      }
     })());
   }
 });
