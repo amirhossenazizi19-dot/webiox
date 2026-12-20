@@ -33,6 +33,9 @@
     rgba(45, 212, 191, .28) 72%,
     rgba(0, 255, 114, .45));
   --glass-blur: blur(10px) saturate(1.2);
+  /* opaque surface for the review frame — keeps the aurora from bleeding
+     through as a blurred blob behind the testimonials */
+  --quote-surface: #FFFFFF;
 
   /* shadows / glows */
   --shadow-pop: 0 30px 60px -22px rgba(0, 120, 70, .35);
@@ -52,6 +55,7 @@
   --aur-2: rgba(45, 212, 191, .10);
   --aur-3: rgba(99, 132, 255, .09);
   --aur-4: rgba(242, 169, 59, .07);
+  --quote-surface: oklch(24% 0.015 235);
   --glass-bg: oklch(24% 0.016 235 / .62);
   --glass-bg-strong: oklch(27% 0.018 235 / .82);
   --glass-line: linear-gradient(135deg,
@@ -383,26 +387,13 @@ body::after {
 .frame-card__body { transform-style: preserve-3d; }
 .frame-card.is-tilting .frame-card__body { translate: 0 0 24px; }
 
-/* quote card: real glass — the frame behind reviews must blur the
-   aurora/orbs behind it. Only ONE blur surface per page (the visible
-   quote card), so the old scroll-jank concern does not apply here. */
-.quote-card {
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  /* Firefox < 103 / old Safari: fall back to an opaque tint so the
-     card stays readable instead of showing sharp shapes through it */
-  .quote-card {
-    background:
-      linear-gradient(color-mix(in oklab, var(--paper) 96%, transparent),
-        color-mix(in oklab, var(--paper) 96%, transparent)) padding-box,
-      var(--glass-line) border-box;
-  }
-  [data-theme='dark'] .quote-card {
-    --glass-bg-strong: oklch(27% 0.018 235 / .96);
-  }
-}
+/* NOTE (2026-12-21): the quote card no longer uses backdrop-filter.
+   The fixed aurora layer behind the reviews bled through the glass frame
+   and showed up as a large blurred green blob inside the card (desktop)
+   and as a tinted haze on mobile. The card now uses an opaque, theme-aware
+   surface — see the `.quote-card` override right after the glass-card
+   group below. No other element is affected. */
+
 /* service / quote / workshop / faq / office cards: blurred glass */
 .service-card,
 .quote-card,
@@ -423,6 +414,21 @@ body::after {
     scale .55s var(--ease-spring),
     translate .45s var(--ease-spring),
     box-shadow .35s var(--ease);
+}
+/* quote card — opaque surface: keeps the aurora from bleeding through the
+   review frame (no blurred blob inside the card) in light + dark mode and
+   on both mobile and desktop. */
+.quote-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background:
+    linear-gradient(var(--quote-surface), var(--quote-surface)) padding-box,
+    var(--glass-line) border-box;
+}
+/* four-reasons grid — balanced 2×2 (the default 4-col grid left a 3+1 row) */
+.services__grid--reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) {
+  .services__grid--reasons { grid-template-columns: minmax(0, 1fr); }
 }
 .service-card:hover,
 .quote-card:hover,
