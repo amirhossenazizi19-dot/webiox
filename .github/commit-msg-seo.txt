@@ -1,0 +1,9 @@
+seo/feat: internal links, fourth reason, Web3Forms form markup [bot]
+
+- footer quick-access on all pages links the 4 dedicated lens pages
+- lens.html product cards link to their detail pages
+- testimonials: four-reasons grid (10-year track record, since 1394)
+- contact.html: required email field + optional city/province/address,
+  cooperation-type select, error box with WhatsApp/Bale fallback
+- main.min.js: bump injected CSS cache version to 20261220
+- README: Web3Forms setup guide

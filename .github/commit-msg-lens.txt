@@ -1,0 +1,11 @@
+feat: dedicated SEO pages for each lens series [bot]
+
+4 new pages (shared template generated from lens.html):
+- lens-1.56-hydrophobic.html
+- lens-1.56-photochromic.html
+- lens-1.60-hydrophobic.html
+- lens-1.67-hydrophobic.html
+Each page: unique title/description/canonical/OG/Twitter, 4 JSON-LD
+blocks (Organization, BreadcrumbList, Product, FAQPage), breadcrumb,
+intro/why, features, benefits, use cases, cross-links to the other
+lens pages, FAQ accordion, warranty card
