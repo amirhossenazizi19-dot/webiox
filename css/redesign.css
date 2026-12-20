@@ -425,6 +425,13 @@ body::after {
     linear-gradient(var(--quote-surface), var(--quote-surface)) padding-box,
     var(--glass-line) border-box;
 }
+/* the reason cards in the reviews section get the same clean surface, so the
+   fixed aurora does not show as a blurred green haze behind the cards */
+.services__grid--reasons .service-card {
+  background:
+    linear-gradient(var(--quote-surface), var(--quote-surface)) padding-box,
+    var(--glass-line) border-box;
+}
 /* four-reasons grid — balanced 2×2 (the default 4-col grid left a 3+1 row) */
 .services__grid--reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) {
