@@ -129,8 +129,8 @@
   </script>
 <script type="application/ld+json">
 {
- "@context": "https://schema.org",
- "@type": "FAQPage",
+ "context": "https://schema.org",
+ "type": "FAQPage",
  "mainEntity": [
   {
    "@type": "Question",
@@ -375,7 +375,7 @@
           <div class="contact__form-wrap" data-reveal="left">
             <form class="contact-form" id="contactForm" novalidate>
               <h3>فرم درخواست تماس</h3>
-              <p class="contact-form__hint">فرم زیر را پر کنید؛ پیام شما همراه نام و شمارهٔ تماس، برای ارسال در واتساپ یا بله آماده می‌شود.</p>
+              <p class="contact-form__hint">فرم زیر را پر کنید؛ درخواست شما با مشخصات کامل برای تیم ابدام اپتیک ایمیل می‌شود و نسخه‌ای از آن به ایمیل شما ارسال خواهد شد.</p>
 
               <div class="field field--hp" aria-hidden="true">
                 <label for="fCompany">نام شرکت</label>
@@ -388,9 +388,31 @@
               </div>
 
               <div class="field">
+                <label for="fEmail">ایمیل <i>*</i></label>
+                <input type="email" id="fEmail" name="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="you@example.com" />
+                <span class="field__error" data-error-for="fEmail"></span>
+              </div>
+
+              <div class="field">
                 <label for="fPhone">شماره تماس <i>*</i></label>
                 <input type="tel" id="fPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" />
                 <span class="field__error" data-error-for="fPhone"></span>
+              </div>
+
+              <div class="contact-form__row">
+                <div class="field">
+                  <label for="fCity">شهر</label>
+                  <input type="text" id="fCity" name="city" autocomplete="address-level2" placeholder="مثلاً: شیراز" />
+                </div>
+                <div class="field">
+                  <label for="fProvince">استان</label>
+                  <input type="text" id="fProvince" name="province" autocomplete="address-level1" placeholder="مثلاً: فارس" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fAddress">آدرس (اختیاری)</label>
+                <input type="text" id="fAddress" name="address" autocomplete="street-address" placeholder="آدرس فروشگاه یا محل ارسال" />
               </div>
 
               <div class="field">
@@ -405,11 +427,11 @@
               </div>
 
               <div class="field">
-                <label for="fTopic">موضوع درخواست</label>
+                <label for="fTopic">نوع همکاری</label>
                 <div class="select-wrap">
                   <select id="fTopic" name="topic">
-                    <option value="products">مشاوره و خرید عدسی / فریم</option>
-                    <option value="wholesale">ثبت سفارش عمده (همکاران)</option>
+                    <option value="products">خرید حضوری و مشاوره (عدسی / فریم)</option>
+                    <option value="wholesale">همکاری عمده (عینک‌فروشی‌ها)</option>
                     <option value="technical">خدمات فنی: تراش، تعمیر، رنگ عدسی</option>
                     <option value="other">سایر موارد</option>
                   </select>
@@ -427,13 +449,26 @@
                 <svg class="icon"><use href="#i-send"/></svg>
                 <span>ارسال درخواست تماس</span>
               </button>
-              <p class="contact-form__privacy">اطلاعات شما فقط برای تماس با شما استفاده می‌شود.</p>
+              <p class="contact-form__privacy">اطلاعات شما فقط برای پاسخ‌گویی و تماس با شما استفاده می‌شود.</p>
             </form>
+
+            <div class="form-success form-success--error" id="formError" hidden>
+              <span class="form-success__icon"><svg class="icon"><use href="#i-close"/></svg></span>
+              <h3>ارسال ایمیل با مشکل مواجه شد</h3>
+              <p id="formErrorText">در ثبت درخواست مشکلی پیش آمد. لطفاً دوباره تلاش کنید یا از راه‌های زیر مستقیماً با ما در تماس باشید.</p>
+              <a class="btn btn--whatsapp" id="waFallback" href="https://wa.me/989179522664" target="_blank" rel="noopener">
+                <svg class="icon"><use href="#i-whatsapp"/></svg> پیام در واتساپ
+              </a>
+              <a class="btn btn--ble" id="bleFallback" href="https://ble.ir/+989179522664" target="_blank" rel="noopener">
+                <svg class="icon"><use href="#i-ble"/></svg> پیام در بله
+              </a>
+              <button type="button" class="btn btn--ghost" id="formRetry">تلاش دوباره</button>
+            </div>
 
             <div class="form-success" id="formSuccess" hidden>
               <span class="form-success__icon"><svg class="icon"><use href="#i-check"/></svg></span>
-              <h3>پیام شما برای ارسال آماده شد</h3>
-              <p>برای ارسال به کارشناسان ابدام اپتیک، دکمهٔ پایین را بزنید؛ پیام همراه مشخصات تماس شما ارسال می‌شود.</p>
+              <h3>درخواست شما ثبت شد</h3>
+              <p>مشخصات کامل درخواست شما برای تیم ابدام اپتیک ایمیل شد و نسخه‌ای از آن به ایمیل شما ارسال می‌شود. کارشناسان ما در سریع‌ترین زمان با شما تماس می‌گیرند.</p>
               <a class="btn btn--whatsapp" id="waFollowUp" href="https://wa.me/989179522664" target="_blank" rel="noopener">
                 <svg class="icon"><use href="#i-whatsapp"/></svg> یا فوراً در واتساپ پیام دهید
               </a>
@@ -527,6 +562,10 @@
             <li><a href="services.html">خدمات</a></li>
             <li><a href="frames.html">فروش عمده فریم</a></li>
             <li><a href="products.html">محصولات</a></li>
+            <li><a href="lens-1.56-hydrophobic.html">عدسی ۱.۵۶ سوپر هیدروفوبیک</a></li>
+            <li><a href="lens-1.56-photochromic.html">عدسی ۱.۵۶ فتوکرومیک</a></li>
+            <li><a href="lens-1.60-hydrophobic.html">عدسی ۱.۶۰ سوپر هیدروفوبیک</a></li>
+            <li><a href="lens-1.67-hydrophobic.html">عدسی ۱.۶۷ سوپر هیدروفوبیک</a></li>
             <li><a href="https://ebdamoptic.com" target="_blank" rel="noopener">فروشگاه اینترنتی</a></li>
             <li><a href="https://basalam.com/ebdamoptic" target="_blank" rel="noopener">غرفه باسلام</a></li>
             <li><a href="contact.html">تماس با ما</a></li>
