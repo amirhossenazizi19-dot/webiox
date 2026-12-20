@@ -23,8 +23,11 @@ window.EBDAM_CONFIG = {
   /* inbox that receives every contact request */
   contactReceiverEmail: 'amirhossenazizi19@gmail.com',
 
-  /* 'formsubmit' (free, keyless) | 'web3forms' (needs a key) */
-  provider: 'formsubmit',
+  /* provider order:
+       'auto'      → Web3Forms (when a key is set) first, FormSubmit as backup
+       'web3forms' → Web3Forms only
+       'formsubmit'→ FormSubmit only */
+  provider: 'auto',
 
   /* optional Web3Forms access key (alias of the inbox above) */
   web3formsAccessKey: '',

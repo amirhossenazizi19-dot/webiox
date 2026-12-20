@@ -100,12 +100,16 @@
 
 فرم تماس صفحهٔ `contact.html` از سه لایهٔ پشتیبانی استفاده می‌کند (کد در `js/modules/form.js`):
 
-1. **FormSubmit.co (پیش‌فرض — رایگان و بدون ثبت‌نام)**
+1. **Web3Forms (پیش‌فرض وقتی کلید دارد — رایگان)**
+   کلید دسترسی از [web3forms.com](https://app.web3forms.com/onboarding/create) با ایمیل گیرنده ساخته می‌شود
+   (بدون تأیید ایمیل؛ کلید همان لحظه روی صفحه نمایش داده می‌شود) و در `js/config.js` →
+   `web3formsAccessKey` قرار می‌گیرد. درخواست ابتدا با JSON و در صورت برخورد با چالش ضدربات،
+   با `x-www-form-urlencoded` دوباره ارسال می‌شود.
+2. **FormSubmit.co (بدون ثبت‌نام، بدون کلید)**
    درخواست با `multipart/form-data` به `https://formsubmit.co/ajax/<ایمیل گیرنده>` ارسال می‌شود.
    * اولین ارسال، یک ایمیل فعال‌سازی به inbox گیرنده می‌فرستد؛ کافی است **یک‌بار** لینک «Activate Form» داخل آن ایمیل کلیک شود.
-   * بعد از فعال‌سازی، هر درخواست بعدی خودکار به همان inbox می‌رسد (کپی به ایمیل بازدیدکننده هم با `_cc` ارسال می‌شود).
-2. **Web3Forms (اختیاری)** — اگر در `js/config.js` مقدار `web3formsAccessKey` را با کلید رایگان
-   [web3forms.com](https://web3forms.com) پر کنید، این سرویس هم به‌عنوان مسیر دوم استفاده می‌شود.
+   * تا قبل از فعال‌سازی، پاسخ سرویس «نیازمند فعال‌سازی» است (حدود ۶۰ ثانیه طول می‌کشد) و فرم آن را
+     **تحویل‌نشده** حساب می‌کند و به کاربر fallback نشان می‌دهد.
 3. **Fallback همیشه‌کارکرد** — اگر هر دو سرویس در دسترس نباشند، کاربر دکمهٔ «ارسال با ایمیل»
    (mailto با متن کامل و آماده)، واتساپ و بله را می‌بیند؛ درخواست هیچ‌وقت گم نمی‌شود.
 
@@ -114,9 +118,10 @@
 ```js
 window.EBDAM_CONFIG = {
   contactReceiverEmail: 'amirhossenazizi19@gmail.com', // گیرندهٔ اعلان‌ها
-  provider: 'formsubmit',                            // 'formsubmit' | 'web3forms'
-  web3formsAccessKey: '',                            // اختیاری
-  ccVisitor: true,                                   // ارسال کپی برای خود کاربر
+  provider: 'auto',          // 'auto' | 'web3forms' | 'formsubmit'
+  web3formsAccessKey: '',    // کلید رایگان web3forms.com (اختیاری ولی توصیه‌شده)
+  ccVisitor: false,          // ارسال کپی برای خود کاربر (در FormSubmit خطا می‌دهد)
+  requestTimeoutMs: 25000,   // سقف زمان انتظار پاسخ سرویس
   formsubmitEndpointBase: 'https://formsubmit.co/ajax/',
 };
 ```

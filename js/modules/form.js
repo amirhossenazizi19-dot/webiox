@@ -192,29 +192,56 @@ export async function initForm() {
     if (ble) ble.href = `https://ble.ir/+989179522664?text=${text}`;
   }
 
-  async function sendEmail(payload) {
-    const res = await fetch(WEB3FORMS_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-    });
+  /* Web3Forms — free key from https://web3forms.com (no confirmation mail:
+     the key is shown on screen right away). The API prefers JSON, but an
+     anti-bot challenge can answer with HTML; in that case the same payload is
+     retried as application/x-www-form-urlencoded, which needs no CORS
+     preflight and is accepted by the endpoint as well. */
+  async function sendViaWeb3Forms(data) {
+    const payload = { ...data.payload, access_key: config.web3formsAccessKey };
+    if (!config.ccVisitor) delete payload.ccemail;
 
-    let body = {};
-    const raw = await res.text();
-    try { body = JSON.parse(raw); } catch (e) { body = {}; }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Number(config.requestTimeoutMs) || 20000);
 
-    if (!res.ok || body.success === false) {
-      /* 401/403 → the access key is missing or invalid;
-         HTML response → the endpoint served an anti-bot challenge */
-      const kind = body.message
-        ? body.message
-        : (/^\s*</.test(raw) ? 'the endpoint returned an anti-bot challenge' : `HTTP ${res.status}`);
-      const err = new Error(kind);
-      err.status = res.status;
-      err.challenge = /^\s*</.test(raw);
-      throw err;
+    const attempts = [
+      { headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) },
+      {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: new URLSearchParams(payload).toString(),
+      },
+    ];
+
+    let lastErr = null;
+    try {
+      for (const attempt of attempts) {
+        let res;
+        try {
+          res = await fetch(config.web3formsEndpoint || WEB3FORMS_ENDPOINT, { method: 'POST', headers: attempt.headers, body: attempt.body, signal: controller.signal });
+        } catch (err) {
+          lastErr = new Error(err?.name === 'AbortError' ? 'timeout' : (err?.message || 'network error'));
+          lastErr.timeout = err?.name === 'AbortError';
+          throw lastErr;
+        }
+
+        const raw = await res.text();
+        let body = {};
+        try { body = JSON.parse(raw); } catch (e) { body = {}; }
+
+        if (res.ok && body.success !== false) return body;
+
+        const isHtml = /^\s*</.test(raw);
+        lastErr = new Error(body.message || (isHtml ? 'the endpoint returned an anti-bot challenge' : `HTTP ${res.status}`));
+        lastErr.status = res.status;
+        lastErr.challenge = isHtml;
+        lastErr.auth = res.status === 401 || res.status === 403;
+        /* a challenge (HTML) is worth one more try with the other encoding */
+        if (!isHtml) throw lastErr;
+      }
+    } finally {
+      clearTimeout(timer);
     }
-    return body;
+    throw lastErr || new Error('Web3Forms request failed');
   }
 
   /* FormSubmit.co — free, keyless. The first submission activates the
@@ -338,14 +365,25 @@ export async function initForm() {
 
     setBusy(true);
     try {
-      /* provider chain: FormSubmit (free, keyless) → Web3Forms (if keyed) */
+      /* provider chain — the first one that really delivers wins:
+         Web3Forms (fast, needs the free key) → FormSubmit (keyless, needs a
+         one-time activation click in the owner inbox) */
       let delivered = false;
       let lastErr = null;
 
-      if (config.provider === 'formsubmit') {
+      const tryWeb3Forms = async () => {
+        try {
+          await sendViaWeb3Forms(data);
+          delivered = true;
+          lastErr = null;
+        } catch (err) { lastErr = err; }
+      };
+
+      const tryFormSubmit = async () => {
         try {
           await sendViaFormSubmit(data, !!config.ccVisitor);
           delivered = true;
+          lastErr = null;
         } catch (err) {
           lastErr = err;
           /* an unverified CC address can make the whole submission fail —
@@ -358,15 +396,11 @@ export async function initForm() {
             } catch (err2) { lastErr = err2; }
           }
         }
-      }
+      };
 
-      if (!delivered && config.web3formsAccessKey) {
-        try {
-          await sendEmail(data.payload);
-          delivered = true;
-          lastErr = null;
-        } catch (err) { lastErr = err; }
-      }
+      if (config.web3formsAccessKey && config.provider !== 'formsubmit') await tryWeb3Forms();
+      if (!delivered && config.provider !== 'web3forms') await tryFormSubmit();
+      if (!delivered && config.web3formsAccessKey && config.provider === 'formsubmit') await tryWeb3Forms();
 
       if (!delivered) throw lastErr || new Error('no delivery provider succeeded');
 
