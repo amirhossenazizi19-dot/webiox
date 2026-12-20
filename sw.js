@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.32'; // bumped for the review-frame blur fix
+const VERSION = 'ebdam-2026.12.33'; // bumped for the contact-form e-mail delivery chain
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
@@ -18,6 +18,7 @@ const PRECACHE = [
   'css/2026-updates.css',
   'css/redesign.css',
   'js/main.min.js',
+  'js/config.js',
   'manifest.json',
   'assets/fonts/noto-sans-arabic-arabic-wght.woff2',
   'assets/fonts/noto-sans-arabic-latin-wght.woff2',

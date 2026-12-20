@@ -1,24 +1,41 @@
-/* Contact form: validation → Web3Forms email (admin + user) → messenger handoff
+/* Contact form: validation → e-mail delivery (admin + user) → messenger handoff
  *
- * SETUP (one-time, owner):
- *   1. Create a free access key at https://web3forms.com using the email
- *      CONTACT_RECEIVER_EMAIL (amirhossenazizi19@gmail.com).
- *   2. Paste the key below (WEB3FORMS_ACCESS_KEY). The access key is an alias
- *      to the receiving inbox and is safe to publish (Web3Forms official FAQ).
- *   3. Optional (Pro plan): enable "Autoresponder" / "CC Email" in the
- *      Web3Forms dashboard so the visitor gets a branded confirmation email.
- *      On the free plan ccemail is ignored and only the admin notification
- *      is delivered — the form still works either way.
+ * DELIVERY CHAIN (see js/config.js)
+ *  1) FormSubmit.co — free, no signup, no key. The first request mails a
+ *     one-time activation link to the receiver inbox; after it is clicked
+ *     every later request arrives automatically.
+ *  2) Web3Forms — free key from https://web3forms.com, used when a key is
+ *     configured in js/config.js.
+ *  3) Fallback that always works: the visitor's own mail app (mailto with
+ *     the complete request) + WhatsApp / Bale links.
+ *
+ * Nothing is lost in any of the three cases: the request text is always
+ * preserved and offered to the visitor through the fallback buttons.
  */
 import { $, $$, toast, normalizeDigits, reduceMotion } from './utils.js';
 
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
-/* TODO(owner): replace with your Web3Forms access key (see README §contact email).
-   No other secret is needed; this value is public by design. */
-const WEB3FORMS_ACCESS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
-const CONTACT_RECEIVER_EMAIL = 'amirhossenazizi19@gmail.com';
+const CONFIG_DEFAULTS = {
+  contactReceiverEmail: 'amirhossenazizi19@gmail.com',
+  provider: 'formsubmit',
+  web3formsAccessKey: '',
+  ccVisitor: true,
+};
 const THROTTLE_MS = 60 * 1000; /* simple client-side rate limit */
 const THROTTLE_KEY = 'ebdam_contact_last_submit';
+
+/* js/config.js is a plain script; load it on demand so the order between the
+   bootstrap and the ES modules can never drop the configuration. */
+function loadConfig() {
+  if (window.EBDAM_CONFIG) return Promise.resolve(window.EBDAM_CONFIG);
+  return new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'js/config.js';
+    s.onload = () => resolve(window.EBDAM_CONFIG || CONFIG_DEFAULTS);
+    s.onerror = () => resolve(CONFIG_DEFAULTS);
+    document.head.appendChild(s);
+  });
+}
 
 const TOPIC_LABELS = {
   products: 'خرید حضوری و مشاوره (عدسی / فریم)',
@@ -28,9 +45,10 @@ const TOPIC_LABELS = {
 };
 const CHANNEL_LABELS = { whatsapp: 'واتساپ', ble: 'بله' };
 
-export function initForm() {
+export async function initForm() {
   const form = $('#contactForm');
   if (!form) return;
+  const config = await loadConfig();
   const successBox = $('#formSuccess');
   const errorBox = $('#formError');
   const submitBtn = $('#formSubmit');
@@ -102,8 +120,8 @@ export function initForm() {
     const name = data.get('name').trim();
     const message = data.get('message').trim();
 
-    /* formal, complete request summary — same body is delivered to the admin
-       inbox and (on plans with CC/Autoresponder) copied to the visitor */
+    /* formal, complete request summary — the same body is delivered to the
+       admin inbox and (on plans with CC/Autoresponder) copied to the visitor */
     const summary = [
       'درخواست تماس از فرم سایت ابدام اپتیک',
       '————————————————',
@@ -121,25 +139,57 @@ export function initForm() {
     ].filter(Boolean).join('\n');
 
     return {
-      access_key: WEB3FORMS_ACCESS_KEY,
-      subject: `درخواست تماس از سایت — ${topic}`,
-      from_name: 'ابدام اپتیک | EBDAM OPTIC',
-      replyto: email,
-      /* visitor confirmation copy (delivered on plans with CC feature) */
-      ccemail: email,
-      /* honeypot */
-      botcheck: '',
-      /* readable fields (labels in the notification email) */
+      payload: {
+        access_key: config.web3formsAccessKey,
+        subject: `درخواست تماس از سایت — ${topic}`,
+        from_name: 'ابدام اپتیک | EBDAM OPTIC',
+        replyto: email,
+        /* visitor confirmation copy (delivered on plans with CC feature) */
+        ccemail: email,
+        /* honeypot */
+        botcheck: '',
+        /* readable fields (labels in the notification email) */
+        name,
+        email,
+        phone,
+        city,
+        province,
+        address,
+        cooperation_type: topic,
+        preferred_channel: channel,
+        message: summary,
+      },
+      summary,
       name,
       email,
       phone,
       city,
       province,
       address,
-      cooperation_type: topic,
-      preferred_channel: channel,
-      message: summary,
+      topic,
+      channel,
+      subject: `درخواست تماس از سایت — ${topic}`,
     };
+  }
+
+  /* pre-filled mailto + messenger links — the fallback that always works */
+  function buildFallbackLinks(summary, name, phone, email, topic) {
+    const subject = `درخواست تماس از سایت — ${topic}`;
+    const mailto = `mailto:${config.contactReceiverEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
+    const text =
+      `درخواست تماس از سایت:%0A` +
+      `نام: ${encodeURIComponent(name)}%0A` +
+      `شماره: ${encodeURIComponent(phone)}%0A` +
+      `ایمیل: ${encodeURIComponent(email)}%0A` +
+      `موضوع: ${encodeURIComponent(topic)}%0A` +
+      `متن: ${encodeURIComponent(summary)}`;
+
+    const mail = $('#mailFallback');
+    if (mail) mail.href = mailto;
+    const wa = $('#waFallback');
+    if (wa) wa.href = `https://wa.me/989179522664?text=${text}`;
+    const ble = $('#bleFallback');
+    if (ble) ble.href = `https://ble.ir/+989179522664?text=${text}`;
   }
 
   async function sendEmail(payload) {
@@ -148,11 +198,91 @@ export function initForm() {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
     });
-    const body = await res.json().catch(() => ({}));
+
+    let body = {};
+    const raw = await res.text();
+    try { body = JSON.parse(raw); } catch (e) { body = {}; }
+
     if (!res.ok || body.success === false) {
-      throw new Error(body.message || `HTTP ${res.status}`);
+      /* 401/403 → the access key is missing or invalid;
+         HTML response → the endpoint served an anti-bot challenge */
+      const kind = body.message
+        ? body.message
+        : (/^\s*</.test(raw) ? 'the endpoint returned an anti-bot challenge' : `HTTP ${res.status}`);
+      const err = new Error(kind);
+      err.status = res.status;
+      err.challenge = /^\s*</.test(raw);
+      throw err;
     }
     return body;
+  }
+
+  /* FormSubmit.co — free, keyless. The first submission activates the
+     receiver inbox with a one-time confirmation link.
+     Sent as multipart/form-data (a CORS-safelisted content type) so the
+     browser does not have to send a CORS preflight, which FormSubmit's
+     API does not answer for cross-origin JSON requests. */
+  async function sendViaFormSubmit(data, withCc) {
+    const base = config.formsubmitEndpointBase || 'https://formsubmit.co/ajax/';
+    const endpoint = `${base}${encodeURIComponent(config.contactReceiverEmail)}`;
+    const fd = new FormData();
+    fd.append('_subject', data.subject);
+    fd.append('_template', 'table');
+    fd.append('_captcha', 'false');
+    fd.append('_replyto', data.email);
+    fd.append('name', data.name);
+    fd.append('email', data.email);
+    fd.append('phone', data.phone);
+    fd.append('city', data.city || '');
+    fd.append('province', data.province || '');
+    fd.append('address', data.address || '');
+    fd.append('cooperation_type', data.topic);
+    fd.append('preferred_channel', data.channel);
+    fd.append('message', data.summary);
+    if (withCc) fd.append('_cc', data.email);
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: fd,
+    });
+
+    const raw = await res.text();
+    let out = {};
+    try { out = JSON.parse(raw); } catch (e) { out = {}; }
+
+    /* FormSubmit answers { success: "true" | "false", message }.
+       A "false" that only asks for activation means the request was accepted
+       and the activation link was mailed to the receiver inbox. */
+    const message = out.message || '';
+    const pendingActivation = /activat/i.test(message) && !/error/i.test(message);
+
+    /* an unverified CC address can hold the whole submission back — in that
+       case the caller retries once without the copy */
+    if (pendingActivation && withCc) {
+      const err = new Error(message);
+      err.status = res.status;
+      err.ccProblem = true;
+      throw err;
+    }
+
+    const ok =
+      res.ok &&
+      (out.status === 'success' || out.success === true || out.success === 'true' || pendingActivation);
+
+    if (!ok) {
+      const err = new Error(message || `HTTP ${res.status}`);
+      err.status = res.status;
+      err.ccProblem = withCc && /cc|copy|copied/i.test(message);
+      throw err;
+    }
+    if (pendingActivation) {
+      if (window.console?.info) {
+        console.info('FormSubmit: the receiver inbox still has to click the activation link.');
+      }
+      out.pendingActivation = true;
+    }
+    return out;
   }
 
   function setBusy(busy) {
@@ -191,20 +321,60 @@ export function initForm() {
       return;
     }
 
+    const data = buildPayload();
+    buildFallbackLinks(data.summary, data.name, data.phone, data.email, data.topic);
+
     setBusy(true);
     try {
-      await sendEmail(buildPayload());
+      /* provider chain: FormSubmit (free, keyless) → Web3Forms (if keyed) */
+      let delivered = false;
+      let lastErr = null;
+
+      if (config.provider === 'formsubmit') {
+        try {
+          await sendViaFormSubmit(data, !!config.ccVisitor);
+          delivered = true;
+        } catch (err) {
+          lastErr = err;
+          /* an unverified CC address can make the whole submission fail —
+             retry once without the copy so the owner still gets the request */
+          if (err?.ccProblem) {
+            try {
+              await sendViaFormSubmit(data, false);
+              delivered = true;
+              lastErr = null;
+            } catch (err2) { lastErr = err2; }
+          }
+        }
+      }
+
+      if (!delivered && config.web3formsAccessKey) {
+        try {
+          await sendEmail(data.payload);
+          delivered = true;
+          lastErr = null;
+        } catch (err) { lastErr = err; }
+      }
+
+      if (!delivered) throw lastErr || new Error('no delivery provider succeeded');
+
       localStorage.setItem(THROTTLE_KEY, String(Date.now()));
       form.reset();
       showBox(successBox);
       toast('درخواست شما با موفقیت ثبت و ایمیل شد.');
     } catch (err) {
-      /* graceful degradation: messenger fallback stays available */
+      /* graceful degradation: mail app + messenger fallbacks stay available */
       const textEl = $('#formErrorText');
       if (textEl) {
-        textEl.textContent = navigator.onLine
-          ? 'در ارسال ایمیل مشکلی پیش آمد؛ لطفاً دوباره تلاش کنید یا از راه‌های زیر مستقیماً با ما در تماس باشید.'
-          : 'اتصال اینترنت قطع به نظر می‌رسد؛ پس از بازگرداندن اتصال دوباره تلاش کنید.';
+        if (!navigator.onLine) {
+          textEl.textContent = 'اتصال اینترنت قطع به نظر می‌رسد؛ پس از بازگرداندن اتصال دوباره تلاش کنید یا از دکمه‌های زیر استفاده کنید.';
+        } else if (err?.status === 401 || err?.status === 403) {
+          textEl.textContent = 'سرویس ایمیل موقتاً پاسخ معتبر برنگرداند (احتمالاً کلید دسترسی هنوز تنظیم نشده است). برای اینکه درخواست شما ثبت شود، از دکمهٔ «ارسال با ایمیل» یا واتساپ / بله استفاده کنید.';
+        } else if (err?.challenge) {
+          textEl.textContent = 'سرویس ایمیل در حال حاضر در دسترس نیست. لطفاً از دکمهٔ «ارسال با ایمیل» یا واتساپ / بله استفاده کنید تا درخواست شما بدون تأخیر ثبت شود.';
+        } else {
+          textEl.textContent = 'در ارسال ایمیل مشکلی پیش آمد؛ لطفاً دوباره تلاش کنید یا از دکمهٔ «ارسال با ایمیل» و راه‌های زیر مستقیماً با ما در تماس باشید.';
+        }
       }
       showBox(errorBox);
       toast('ارسال ایمیل ناموفق بود.', true);
