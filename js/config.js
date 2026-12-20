@@ -29,8 +29,10 @@ window.EBDAM_CONFIG = {
   /* optional Web3Forms access key (alias of the inbox above) */
   web3formsAccessKey: '',
 
-  /* also send a copy of the notification to the visitor */
-  ccVisitor: true,
+  /* also send a copy of the notification to the visitor.
+     OFF by default: FormSubmit needs every CC address to be activated
+     separately, and the CC request itself fails with HTTP 500. */
+  ccVisitor: false,
 
   /* FormSubmit AJAX endpoint (override only for local QA) */
   formsubmitEndpointBase: 'https://formsubmit.co/ajax/',

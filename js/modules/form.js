@@ -241,46 +241,58 @@ export async function initForm() {
     fd.append('message', data.summary);
     if (withCc) fd.append('_cc', data.email);
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: fd,
-    });
+    /* FormSubmit can take a long time (it waits on the recipient side), so the
+       request gets a hard timeout — a visitor must never stare at a spinner. */
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Number(config.requestTimeoutMs) || 25000);
+
+    let res;
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: fd,
+        signal: controller.signal,
+      });
+    } catch (err) {
+      const e = new Error(err?.name === 'AbortError' ? 'timeout' : (err?.message || 'network error'));
+      e.timeout = err?.name === 'AbortError';
+      e.network = err?.name !== 'AbortError';
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
 
     const raw = await res.text();
     let out = {};
     try { out = JSON.parse(raw); } catch (e) { out = {}; }
 
     /* FormSubmit answers { success: "true" | "false", message }.
-       A "false" that only asks for activation means the request was accepted
-       and the activation link was mailed to the receiver inbox. */
+       A "false" that only asks for activation means the request was NOT
+       delivered — the owner inbox has to click the activation link once. */
     const message = out.message || '';
     const pendingActivation = /activat/i.test(message) && !/error/i.test(message);
 
+    if (pendingActivation) {
+      const err = new Error(message);
+      err.activationPending = true;
+      throw err;
+    }
+
     /* an unverified CC address can hold the whole submission back — in that
        case the caller retries once without the copy */
-    if (pendingActivation && withCc) {
+    if (withCc && /cc|copy|copied|server error/i.test(message)) {
       const err = new Error(message);
       err.status = res.status;
       err.ccProblem = true;
       throw err;
     }
 
-    const ok =
-      res.ok &&
-      (out.status === 'success' || out.success === true || out.success === 'true' || pendingActivation);
-
+    const ok = res.ok && (out.status === 'success' || out.success === true || out.success === 'true');
     if (!ok) {
       const err = new Error(message || `HTTP ${res.status}`);
       err.status = res.status;
-      err.ccProblem = withCc && /cc|copy|copied/i.test(message);
       throw err;
-    }
-    if (pendingActivation) {
-      if (window.console?.info) {
-        console.info('FormSubmit: the receiver inbox still has to click the activation link.');
-      }
-      out.pendingActivation = true;
     }
     return out;
   }
@@ -366,7 +378,11 @@ export async function initForm() {
       /* graceful degradation: mail app + messenger fallbacks stay available */
       const textEl = $('#formErrorText');
       if (textEl) {
-        if (!navigator.onLine) {
+        if (err?.activationPending) {
+          textEl.textContent = 'ارسال خودکار ایمیل در این لحظه فعال نیست؛ برای اینکه درخواست شما ثبت شود، دکمهٔ «ارسال با ایمیل» (یا واتساپ / بله) را بزنید — متن درخواست شما از قبل آماده شده است.';
+        } else if (err?.timeout) {
+          textEl.textContent = 'پاسخ سرویس ایمیل بیش از حد طول کشید. برای ثبت فوری درخواست، دکمهٔ «ارسال با ایمیل» یا واتساپ / بله را بزنید.';
+        } else if (!navigator.onLine) {
           textEl.textContent = 'اتصال اینترنت قطع به نظر می‌رسد؛ پس از بازگرداندن اتصال دوباره تلاش کنید یا از دکمه‌های زیر استفاده کنید.';
         } else if (err?.status === 401 || err?.status === 403) {
           textEl.textContent = 'سرویس ایمیل موقتاً پاسخ معتبر برنگرداند (احتمالاً کلید دسترسی هنوز تنظیم نشده است). برای اینکه درخواست شما ثبت شود، از دکمهٔ «ارسال با ایمیل» یا واتساپ / بله استفاده کنید.';
