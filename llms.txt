@@ -1,18 +1,22 @@
 # ابدام اپتیک (EBDAM OPTIC)
 
-> ابدام اپتیک تولیدکننده و توزیع‌کننده عینک طبی و آفتابی، عدسی و فریم در ایران و ترکیه است؛ فعال از سال ۱۳۹۴ (۲۰۱۵). فروش عمده عدسی (۱.۵۶ تا ۱.۶۷ با پوشش S.HMC EMI UV400) و فریم به عینک‌فروشی‌ها، ساخت عینک با دستگاه‌های CNC تمام‌اتوماتیک، سنتراسیون دیجیتال، و ارسال فوری به سراسر ایران. پاسخ‌گویی ۷ روز هفته. سایت: https://ebdam.ir
+> ابدام اپتیک تولیدکننده و توزیع‌کننده عینک طبی و آفتابی، عدسی و فریم در ایران و ترکیه است؛ فعال از سال ۱۳۹۴ (۲۰۱۵). فروش عمده عدسی (۱.۵۶ تا ۱.۶۷ با پوشش S.HMC EMI UV400) و فریم به عینک‌فروشی‌ها، ساخت عینک با دستگاه‌های CNC تمام‌اتوماتیک، سنتراسیون دیجیتال، و ارسال فوری به سراسر ایران. پاسخ‌گویی ۷ روز هفته. سایت: https://amirhossenazizi19-dot.github.io/webiox
 
 ## صفحات اصلی
 
-- خانه: فروش عمده عدسی و فریم، معرفی کوتاه و راه‌های تماس — https://ebdam.ir/
-- درباره ما: تاریخچه، تجهیزات و تیم — https://ebdam.ir/about.html
-- خدمات: معاینه بینایی، تراش CNC، تعمیر فریم، رنگ‌آمیزی عدسی — https://ebdam.ir/services.html
-- عدسی: سری‌های عدسی، پوشش‌ها و مقایسه — https://ebdam.ir/lens.html
-- چرا ابدام: مزیت‌ها — https://ebdam.ir/why.html
-- فریم‌ها: کالکشن فریم طبی و آفتابی با قیمت — https://ebdam.ir/frames.html
-- محصولات: محصولات شاخص — https://ebdam.ir/products.html
-- نظرات مشتریان — https://ebdam.ir/testimonials.html
-- تماس: فرم درخواست تماس، آدرس و تلفن شعب — https://ebdam.ir/contact.html
+- خانه: فروش عمده عدسی و فریم، معرفی کوتاه و راه‌های تماس — https://amirhossenazizi19-dot.github.io/webiox/
+- درباره ما: تاریخچه، تجهیزات و تیم — https://amirhossenazizi19-dot.github.io/webiox/about.html
+- خدمات: معاینه بینایی، تراش CNC، تعمیر فریم، رنگ‌آمیزی عدسی — https://amirhossenazizi19-dot.github.io/webiox/services.html
+- عدسی: سری‌های عدسی، پوشش‌ها و مقایسه — https://amirhossenazizi19-dot.github.io/webiox/lens.html
+- عدسی ۱.۵۶ سوپر هیدروفوبیک: صفحهٔ اختصاصی — https://amirhossenazizi19-dot.github.io/webiox/lens-1.56-hydrophobic.html
+- عدسی ۱.۵۶ فتوکرومیک: صفحهٔ اختصاصی — https://amirhossenazizi19-dot.github.io/webiox/lens-1.56-photochromic.html
+- عدسی ۱.۶۰ سوپر هیدروفوبیک: صفحهٔ اختصاصی — https://amirhossenazizi19-dot.github.io/webiox/lens-1.60-hydrophobic.html
+- عدسی ۱.۶۷ سوپر هیدروفوبیک: صفحهٔ اختصاصی — https://amirhossenazizi19-dot.github.io/webiox/lens-1.67-hydrophobic.html
+- چرا ابدام: مزیت‌ها — https://amirhossenazizi19-dot.github.io/webiox/why.html
+- فریم‌ها: کالکشن فریم طبی و آفتابی با قیمت — https://amirhossenazizi19-dot.github.io/webiox/frames.html
+- محصولات: محصولات شاخص — https://amirhossenazizi19-dot.github.io/webiox/products.html
+- نظرات مشتریان — https://amirhossenazizi19-dot.github.io/webiox/testimonials.html
+- تماس: فرم درخواست تماس، آدرس و تلفن شعب — https://amirhossenazizi19-dot.github.io/webiox/contact.html
 
 ## راه‌های ارتباطی
 

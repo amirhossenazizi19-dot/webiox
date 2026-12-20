@@ -383,6 +383,26 @@ body::after {
 .frame-card__body { transform-style: preserve-3d; }
 .frame-card.is-tilting .frame-card__body { translate: 0 0 24px; }
 
+/* quote card: real glass — the frame behind reviews must blur the
+   aurora/orbs behind it. Only ONE blur surface per page (the visible
+   quote card), so the old scroll-jank concern does not apply here. */
+.quote-card {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* Firefox < 103 / old Safari: fall back to an opaque tint so the
+     card stays readable instead of showing sharp shapes through it */
+  .quote-card {
+    background:
+      linear-gradient(color-mix(in oklab, var(--paper) 96%, transparent),
+        color-mix(in oklab, var(--paper) 96%, transparent)) padding-box,
+      var(--glass-line) border-box;
+  }
+  [data-theme='dark'] .quote-card {
+    --glass-bg-strong: oklch(27% 0.018 235 / .96);
+  }
+}
 /* service / quote / workshop / faq / office cards: blurred glass */
 .service-card,
 .quote-card,
@@ -739,3 +759,21 @@ html { scrollbar-width: thin; scrollbar-color: var(--brand-deep) transparent; }
   .frame-card.is-tilting .frame-card__media,
   .frame-card.is-tilting .frame-card__body { translate: none; }
 }
+
+/* ------------------------------------------------------------
+   2026-12-20 — contact form: two-column row + error state
+   ------------------------------------------------------------ */
+.contact-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.contact-form__row .field { margin-top: 1.3rem; }
+@media (max-width: 560px) {
+  .contact-form__row { grid-template-columns: 1fr; }
+}
+.form-success--error .form-success__icon {
+  background: color-mix(in oklab, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+.form-success--error .form-success__icon .icon { stroke: var(--danger); }
