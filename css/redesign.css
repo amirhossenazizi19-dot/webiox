@@ -563,10 +563,16 @@ body::after {
 .about__photo img { filter: saturate(1.07) contrast(1.04); }
 .exp-badge {
   translate: 0 0 90px;
-  /* badge glass is always dark → force light text in BOTH themes */
+  /* badge follows the theme: light badge in day mode, dark badge in night mode */
+  color: var(--brand-ink);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(228, 255, 240, .9));
+  border: 1px solid rgba(0, 255, 114, .5);
+  box-shadow: 0 24px 48px -18px rgba(24, 48, 90, .25), var(--glow-brand);
+}
+[data-theme='dark'] .exp-badge {
   color: #EAFBF2;
   background: linear-gradient(145deg, rgba(6, 30, 20, .94), rgba(10, 50, 32, .94));
-  border: 1px solid rgba(0, 255, 114, .45);
+  border-color: rgba(0, 255, 114, .45);
   box-shadow: 0 24px 48px -18px rgba(0, 40, 24, .6), var(--glow-line);
 }
 
@@ -629,12 +635,19 @@ body::after {
    ------------------------------------------------------------ */
 .float-chip {
   translate: 0 0 110px;
-  /* chip glass is always dark → force light text in BOTH themes */
-  color: #F2F8F5;
-  background: color-mix(in oklab, var(--night-900) 82%, transparent);
+  /* chip glass follows the theme: light glass + dark text in day mode,
+     dark glass + light text in night mode */
+  color: var(--text-900);
+  background: color-mix(in oklab, #FFFFFF 88%, transparent);
   backdrop-filter: blur(10px) saturate(1.2);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  border: 1px solid rgba(0, 255, 114, .45);
+  border: 1px solid rgba(0, 255, 114, .5);
+  box-shadow: 0 20px 44px -18px rgba(24, 48, 90, .28);
+}
+[data-theme='dark'] .float-chip {
+  color: #F2F8F5;
+  background: color-mix(in oklab, var(--night-900) 82%, transparent);
+  border-color: rgba(0, 255, 114, .45);
   box-shadow: 0 20px 44px -18px rgba(0, 20, 12, .7);
 }
 .fab--main, .fab--mini, .fab--tel, .to-top {
