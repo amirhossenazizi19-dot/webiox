@@ -11,8 +11,7 @@
   "background_color": "#F9FBFF",
   "theme_color": "#F9FBFF",
   "icons": [
-    { "src": "assets/img/logo-64.png", "sizes": "64x54", "type": "image/png" },
-    { "src": "assets/img/logo-180.png", "sizes": "180x153", "type": "image/png" },
-    { "src": "assets/img/logo-512.png", "sizes": "512x436", "type": "image/png", "purpose": "any maskable" }
+    { "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "assets/img/logo.svg", "sizes": "192x163", "type": "image/svg+xml" }
   ]
 }

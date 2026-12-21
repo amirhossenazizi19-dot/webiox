@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.34'; // bumped for network-first CSS/JS + update reload
+const VERSION = 'ebdam-2026.12.35'; // logo refresh: new brand mark assets (was: bumped for network-first CSS/JS + update reload)
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
@@ -22,8 +22,8 @@ const PRECACHE = [
   'manifest.json',
   'assets/fonts/noto-sans-arabic-arabic-wght.woff2',
   'assets/fonts/noto-sans-arabic-latin-wght.woff2',
-  'assets/img/logo.webp',
-  'assets/img/logo-180.png',
+  'assets/img/logo.svg',
+  'assets/img/favicon.svg',
 ];
 
 /* ---------- install: precache (fail-soft — one broken asset must not break install) ---------- */
