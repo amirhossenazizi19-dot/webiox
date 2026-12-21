@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.36'; // logo refresh: clear-background brand mark assets (was: logo refresh 2026.12.35)
+const VERSION = 'ebdam-2026.12.36'; // logo refresh: new brand mark assets (was: bumped for network-first CSS/JS + update reload)
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
