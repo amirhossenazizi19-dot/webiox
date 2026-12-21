@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.37'; // theme-aware floating chips/badges + clear-background logo assets
+const VERSION = 'ebdam-2026.12.38'; // new green app-icon brand logo (logo.svg / favicon.svg + raster fallbacks)
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 

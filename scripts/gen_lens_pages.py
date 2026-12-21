@@ -258,9 +258,10 @@ def head(l):
 <meta name="twitter:image" content="{ogimg}" />
 <meta name="twitter:image:alt" content="{l['name_fa']} ابدام اپتیک" />
 
-  <link rel="icon" type="image/webp" href="assets/img/logo-64.webp" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/img/logo-64.png" />
-<link rel="apple-touch-icon" href="assets/img/logo-180.png" />
+  <link rel="icon" type="image/webp" sizes="64x64" href="assets/img/logo-64.webp" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/logo-180.png" />
   <script>(function(){{try{{var t=localStorage.getItem('ebdam-theme');if(!t){{t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}}document.documentElement.setAttribute('data-theme',t);}}catch(e){{document.documentElement.setAttribute('data-theme','light');}}}})();</script>
 
   <link rel="preload" href="assets/fonts/noto-sans-arabic-arabic-wght.woff2" as="font" type="font/woff2" crossorigin />
