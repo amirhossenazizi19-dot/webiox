@@ -283,3 +283,8 @@ input, select, textarea { accent-color: var(--brand-deep); caret-color: var(--br
   .hero__title em { animation: none; }
   .frame-card, .workshop-item, .service-card { rotate: none; }
 }
+
+/* ---------- P. Transparent brand mark: keep visible on dark surfaces ---------- */
+.brand--footer .brand__mark img { filter: drop-shadow(0 0 6px rgba(255,255,255,.35)) drop-shadow(0 0 16px rgba(255,255,255,.18)); }
+[data-theme='dark'] .brand__mark img,
+[data-theme='dark'] .brand--drawer .brand__mark img { filter: drop-shadow(0 0 6px rgba(255,255,255,.4)) drop-shadow(0 0 18px rgba(255,255,255,.2)); }
