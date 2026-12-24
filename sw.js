@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.40'; // green text + kicker colours matched to ebdam.ir
+const VERSION = 'ebdam-2026.12.44'; // liquid glass header
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
@@ -17,7 +17,6 @@ const PRECACHE = [
   'css/styles.min.css',
   'css/2026-updates.css',
   'css/redesign.css',
-  'css/liquid-glass-header.css',
   'js/main.min.js',
   'js/config.js',
   'manifest.json',
