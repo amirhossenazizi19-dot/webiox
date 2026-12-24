@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.38'; // new green app-icon brand logo (logo.svg / favicon.svg + raster fallbacks)
+const VERSION = 'ebdam-2026.12.39'; // green text + kicker colours matched to ebdam.ir
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 

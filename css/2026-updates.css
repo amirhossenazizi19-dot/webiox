@@ -21,8 +21,6 @@ html, body { font-family: 'Noto Sans Arabic', 'Noto Sans Arabic Fallback', Tahom
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
   --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
   --brand-text: #007A3D; /* WCAG-safe green on light bg (5.45:1) */
-  /* accessible light-mode gradient text (dark theme keeps its bright variant) */
-  --grad-text: linear-gradient(120deg, #007A3D 15%, #00A45C 95%);
 }
 [data-theme='dark'] {
   --brand-text: #2EE888;
@@ -31,7 +29,6 @@ html, body { font-family: 'Noto Sans Arabic', 'Noto Sans Arabic Fallback', Tahom
 }
 
 /* ---------- 3) WCAG 2.2 contrast fixes ---------- */
-.hero__title em { color: var(--brand-text); }
 .stat__num .suffix { color: var(--brand-text); }
 :focus-visible { outline-width: 3px; }
 input, select, textarea { accent-color: var(--brand-deep); caret-color: var(--brand-deeper); }

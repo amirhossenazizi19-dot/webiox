@@ -134,8 +134,7 @@ body::after {
    the animated background-position variant repainted the text
    every frame (hero title + every marquee span) for no real gain */
 .grad-text {
-  background: var(--grad-anim);
-  background-size: 220% 100%;
+  background: var(--grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -144,8 +143,7 @@ body::after {
   text-shadow: 0 0 34px rgba(0, 255, 114, .35);
 }
 
-/* kicker + chip → glass pills */
-.kicker,
+/* hero chip → glass pill */
 .hero .chip {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
@@ -746,7 +744,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--brand-deep) transparent; }
    ------------------------------------------------------------ */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .service-card, .quote-card, .workshop-item, .faq__item, .office-card,
-  .kicker, .hero .chip, .hero__stats .stat {
+  .hero .chip, .hero__stats .stat {
     background: var(--paper);
   }
 }
