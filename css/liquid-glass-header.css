@@ -23,12 +23,20 @@
   transition: transform .3s var(--ease);
 }
 
+/* --- 1a) the topbar stays full-bleed (like the reference), but the
+   glass pill below is pushed clear of it with a real gap so the two
+   never read as one glued black block */
+.topbar {
+  overflow: hidden;
+}
+
 /* --- 2) Solid fallback base (no blur required) --- */
 .navbar {
   position: relative;
   z-index: 2;
   width: min(1280px, calc(100% - 2.5rem));
   margin-inline: auto;
+  margin-top: 14px;
   height: var(--header-h);
   border-radius: 26px;
   overflow: hidden;
@@ -108,6 +116,7 @@
 
 /* --- scrolled state: glass tightens, a bit more opaque + deeper shadow --- */
 .site-header.is-scrolled .navbar {
+  margin-top: 0;
   border-color: rgba(16, 40, 30, .16);
   background: linear-gradient(180deg, #FFFFFF 0%, #F3F8FF 100%);
   box-shadow:
@@ -187,6 +196,7 @@
   .navbar {
     width: calc(100% - 1.2rem);
     border-radius: 20px;
+    margin-top: 12px;
   }
   .navbar__inner { padding-inline: .5rem; }
 }
