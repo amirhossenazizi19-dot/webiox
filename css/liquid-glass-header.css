@@ -1,0 +1,149 @@
+/* ============================================================
+   EBDAM OPTIC — css/liquid-glass-header.css
+   Apple-style "liquid glass" header — FINAL layer (wins).
+   Loaded after styles.min.css → 2026-updates.css → redesign.css
+   (injected by js/main.min.js).
+
+   Progressive enhancement:
+     1) solid fallback background first (every browser readable)
+     2) real glass (blur + saturate) only behind @supports
+     3) prefers-reduced-transparency → solid again
+     4) prefers-reduced-motion → no header motion
+   ============================================================ */
+
+/* --- solid fallback base (no blur required) --- */
+.navbar {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  border-bottom: 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFF 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .65),
+    inset 0 -1px 0 rgba(0, 255, 114, .16),
+    0 10px 30px -14px rgba(15, 40, 70, .22);
+  transition: box-shadow .3s var(--ease), background-color .3s var(--ease);
+}
+
+/* luminous top hairline (sits above bg, below content) */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(0, 255, 114, 0) 0%,
+    rgba(0, 255, 114, .45) 18%,
+    rgba(255, 255, 255, .95) 50%,
+    rgba(0, 255, 114, .45) 82%,
+    rgba(0, 255, 114, 0) 100%);
+}
+
+/* soft refraction / specular sheen from the top edge */
+.navbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(140% 100% at 50% -45%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, 0) 34%);
+}
+
+.site-header.is-scrolled .navbar {
+  background: #FAFCFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .7),
+    inset 0 -1px 0 rgba(0, 255, 114, .2),
+    0 14px 34px -16px rgba(15, 40, 70, .28);
+}
+
+/* --- dark theme: solid fallback --- */
+[data-theme='dark'] .navbar {
+  background: linear-gradient(180deg, #101F18 0%, #0C1813 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 -1px 0 rgba(0, 255, 114, .25),
+    0 10px 30px -14px rgba(0, 0, 0, .55);
+}
+[data-theme='dark'] .navbar::before {
+  background: linear-gradient(90deg,
+    rgba(0, 255, 114, 0) 0%,
+    rgba(0, 255, 114, .4) 18%,
+    rgba(255, 255, 255, .3) 50%,
+    rgba(0, 255, 114, .4) 82%,
+    rgba(0, 255, 114, 0) 100%);
+}
+[data-theme='dark'] .navbar::after {
+  background:
+    radial-gradient(140% 100% at 50% -45%, rgba(160, 255, 200, .14) 0%, rgba(160, 255, 200, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, 0) 34%);
+}
+[data-theme='dark'] .site-header.is-scrolled .navbar {
+  background: #0D1B15;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -1px 0 rgba(0, 255, 114, .28),
+    0 14px 34px -16px rgba(0, 0, 0, .65);
+}
+
+/* --- real liquid glass (only where backdrop-filter exists) --- */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar {
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, .66) 0%,
+      rgba(246, 250, 255, .5) 55%,
+      rgba(241, 246, 255, .58) 100%);
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  }
+  .site-header.is-scrolled .navbar {
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, .8) 0%,
+      rgba(248, 251, 255, .72) 100%);
+  }
+  [data-theme='dark'] .navbar {
+    background: linear-gradient(180deg,
+      rgba(14, 26, 20, .72) 0%,
+      rgba(10, 20, 15, .6) 100%);
+    backdrop-filter: blur(16px) saturate(1.35);
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  }
+  [data-theme='dark'] .site-header.is-scrolled .navbar {
+    background: linear-gradient(180deg,
+      rgba(13, 25, 19, .85) 0%,
+      rgba(10, 19, 14, .78) 100%);
+  }
+}
+
+/* --- users who opt out of transparency get solid colors --- */
+@media (prefers-reduced-transparency: reduce) {
+  .navbar,
+  .site-header.is-scrolled .navbar {
+    background: #FFFFFF;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .navbar::after { display: none; }
+  [data-theme='dark'] .navbar,
+  [data-theme='dark'] .site-header.is-scrolled .navbar {
+    background: #0C1813;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-theme='dark'] .navbar::after { display: none; }
+}
+
+/* --- no motion on the header for reduced-motion users --- */
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .navbar::before,
+  .navbar::after,
+  .topbar {
+    transition: none !important;
+  }
+}
