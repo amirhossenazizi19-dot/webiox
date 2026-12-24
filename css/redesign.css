@@ -801,3 +801,61 @@ html { scrollbar-width: thin; scrollbar-color: var(--brand-deep) transparent; }
   color: var(--danger);
 }
 .form-success--error .form-success__icon .icon { stroke: var(--danger); }
+
+/* ------------------------------------------------------------
+   HEADER — liquid glass (floating capsule)
+   Glass sits on ::before so the navbar never traps fixed children.
+   ------------------------------------------------------------ */
+.site-header .navbar,
+.site-header.is-scrolled .navbar {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-header .navbar::before {
+  content: '';
+  position: absolute;
+  inset: 6px 8px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, .55), transparent 45%),
+    radial-gradient(90% 80% at 90% 100%, rgba(255, 255, 255, .35), transparent 50%),
+    rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(10px) saturate(2.2) brightness(1.08);
+  backdrop-filter: blur(10px) saturate(2.2) brightness(1.08);
+  box-shadow:
+    inset 1.5px 1.5px 1px -1px #fff,
+    inset -1.5px -1.5px 1px -1px #fff,
+    inset 0 0 14px 2px rgba(255, 255, 255, .55),
+    0 0 0 .5px rgba(10, 27, 20, .12),
+    0 10px 30px -8px rgba(10, 27, 20, .28);
+}
+[data-theme='dark'] .site-header .navbar::before {
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, .14), transparent 45%),
+    radial-gradient(90% 80% at 90% 100%, rgba(255, 255, 255, .08), transparent 50%),
+    rgba(20, 28, 36, .42);
+  box-shadow:
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, .55),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, .35),
+    inset 0 0 14px 2px rgba(255, 255, 255, .08),
+    0 10px 30px -8px rgba(0, 0, 0, .7);
+}
+.site-header .navbar .icon-btn,
+.site-header .navbar button {
+  border-radius: 999px;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header .navbar::before { background: var(--bg); }
+}
+/* wide screens carry nav text on the glass: add tint for legibility */
+@media (min-width: 1024px) {
+  .site-header .navbar::before { background-color: rgba(255, 255, 255, .5); }
+  [data-theme='dark'] .site-header .navbar::before { background-color: rgba(20, 28, 36, .65); }
+}

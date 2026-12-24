@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.43'; // 2026-12-24: rounded liquid-glass header with clear gap below topbar
+const VERSION = 'ebdam-2026.12.40'; // green text + kicker colours matched to ebdam.ir
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
