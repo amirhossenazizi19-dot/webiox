@@ -1,28 +1,47 @@
 /* ============================================================
    EBDAM OPTIC — css/liquid-glass-header.css
-   Apple-style "liquid glass" header — FINAL layer (wins).
+   Apple-style "liquid glass" floating header — FINAL layer (wins).
    Loaded after styles.min.css → 2026-updates.css → redesign.css
    (injected by js/main.min.js).
 
-   Progressive enhancement:
-     1) solid fallback background first (every browser readable)
-     2) real glass (blur + saturate) only behind @supports
-     3) prefers-reduced-transparency → solid again
-     4) prefers-reduced-motion → no header motion
+   What it does:
+     1) Turns the navbar into a FLOATING rounded "pill" card
+        (border-radius + margin) instead of a full-width flat bar
+     2) Real Apple-style liquid glass: backdrop blur + saturate,
+        translucent gradient body, luminous 1px edge, specular
+        top sheen, soft inner shadow, green ambient glow
+     3) Solid fallback first, glass only behind @supports
+     4) prefers-reduced-transparency → solid again
+     5) prefers-reduced-motion → no header motion
+
+   Progressive enhancement order:
+     solid base → @supports glass → reduced-transparency → reduced-motion
    ============================================================ */
 
-/* --- solid fallback base (no blur required) --- */
+/* --- 1) Header shell: allow the navbar to float --- */
+.site-header {
+  transition: transform .3s var(--ease);
+}
+
+/* --- 2) Solid fallback base (no blur required) --- */
 .navbar {
   position: relative;
-  z-index: 0;
+  z-index: 2;
+  width: min(1280px, calc(100% - 2.5rem));
+  margin-inline: auto;
+  height: var(--header-h);
+  border-radius: 26px;
   overflow: hidden;
-  border-bottom: 0;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFF 100%);
+  border: 1px solid rgba(16, 40, 30, .12);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F9FF 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .65),
-    inset 0 -1px 0 rgba(0, 255, 114, .16),
-    0 10px 30px -14px rgba(15, 40, 70, .22);
-  transition: box-shadow .3s var(--ease), background-color .3s var(--ease);
+    0 18px 44px -20px rgba(8, 34, 24, .40),
+    0 4px 12px -6px rgba(8, 34, 24, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .85);
+  transition:
+    box-shadow .35s var(--ease),
+    background-color .35s var(--ease),
+    border-color .35s var(--ease);
 }
 
 /* luminous top hairline (sits above bg, below content) */
@@ -32,13 +51,13 @@
   inset-inline: 0;
   top: 0;
   height: 1px;
-  z-index: -1;
+  z-index: 1;
   pointer-events: none;
   background: linear-gradient(90deg,
     rgba(0, 255, 114, 0) 0%,
-    rgba(0, 255, 114, .45) 18%,
+    rgba(0, 220, 100, .55) 22%,
     rgba(255, 255, 255, .95) 50%,
-    rgba(0, 255, 114, .45) 82%,
+    rgba(0, 220, 100, .55) 78%,
     rgba(0, 255, 114, 0) 100%);
 }
 
@@ -47,80 +66,94 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
+  border-radius: inherit;
   background:
-    radial-gradient(140% 100% at 50% -45%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, 0) 34%);
+    radial-gradient(120% 90% at 50% -60%, rgba(255, 255, 255, .70) 0%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(90% 70% at 88% 120%, rgba(0, 255, 114, .10) 0%, rgba(0, 255, 114, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 38%);
 }
 
-.site-header.is-scrolled .navbar {
-  background: #FAFCFF;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .7),
-    inset 0 -1px 0 rgba(0, 255, 114, .2),
-    0 14px 34px -16px rgba(15, 40, 70, .28);
+.navbar__inner {
+  width: 100%;
+  padding-inline: clamp(.6rem, 2vw, 1.1rem);
+  position: relative;
+  z-index: 2;
 }
 
 /* --- dark theme: solid fallback --- */
 [data-theme='dark'] .navbar {
-  background: linear-gradient(180deg, #101F18 0%, #0C1813 100%);
+  border-color: rgba(255, 255, 255, .14);
+  background: linear-gradient(180deg, #12291F 0%, #0C1C15 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .14),
-    inset 0 -1px 0 rgba(0, 255, 114, .25),
-    0 10px 30px -14px rgba(0, 0, 0, .55);
+    0 22px 50px -22px rgba(0, 0, 0, .85),
+    0 6px 16px -8px rgba(0, 0, 0, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .16);
 }
 [data-theme='dark'] .navbar::before {
   background: linear-gradient(90deg,
     rgba(0, 255, 114, 0) 0%,
-    rgba(0, 255, 114, .4) 18%,
-    rgba(255, 255, 255, .3) 50%,
-    rgba(0, 255, 114, .4) 82%,
+    rgba(0, 255, 114, .45) 22%,
+    rgba(255, 255, 255, .32) 50%,
+    rgba(0, 255, 114, .45) 78%,
     rgba(0, 255, 114, 0) 100%);
 }
 [data-theme='dark'] .navbar::after {
   background:
-    radial-gradient(140% 100% at 50% -45%, rgba(160, 255, 200, .14) 0%, rgba(160, 255, 200, 0) 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, 0) 34%);
-}
-[data-theme='dark'] .site-header.is-scrolled .navbar {
-  background: #0D1B15;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .16),
-    inset 0 -1px 0 rgba(0, 255, 114, .28),
-    0 14px 34px -16px rgba(0, 0, 0, .65);
+    radial-gradient(120% 90% at 50% -60%, rgba(150, 255, 205, .16) 0%, rgba(150, 255, 205, 0) 62%),
+    radial-gradient(90% 70% at 88% 120%, rgba(0, 255, 114, .12) 0%, rgba(0, 255, 114, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, 0) 38%);
 }
 
-/* --- real liquid glass (only where backdrop-filter exists) --- */
+/* --- scrolled state: glass tightens, a bit more opaque + deeper shadow --- */
+.site-header.is-scrolled .navbar {
+  border-color: rgba(16, 40, 30, .16);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3F8FF 100%);
+  box-shadow:
+    0 26px 56px -22px rgba(8, 34, 24, .46),
+    0 6px 16px -6px rgba(8, 34, 24, .20),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+[data-theme='dark'] .site-header.is-scrolled .navbar {
+  border-color: rgba(255, 255, 255, .17);
+  background: linear-gradient(180deg, #0F241B 0%, #0A1811 100%);
+  box-shadow:
+    0 30px 64px -24px rgba(0, 0, 0, .9),
+    0 8px 20px -8px rgba(0, 0, 0, .6),
+    inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+/* --- 3) real liquid glass (only where backdrop-filter exists) --- */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .navbar {
     background: linear-gradient(180deg,
-      rgba(255, 255, 255, .66) 0%,
-      rgba(246, 250, 255, .5) 55%,
-      rgba(241, 246, 255, .58) 100%);
-    backdrop-filter: blur(16px) saturate(1.5);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+      rgba(255, 255, 255, .62) 0%,
+      rgba(246, 250, 255, .44) 52%,
+      rgba(238, 246, 255, .52) 100%);
+    backdrop-filter: blur(22px) saturate(1.8);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
   }
   .site-header.is-scrolled .navbar {
     background: linear-gradient(180deg,
-      rgba(255, 255, 255, .8) 0%,
-      rgba(248, 251, 255, .72) 100%);
+      rgba(255, 255, 255, .78) 0%,
+      rgba(248, 251, 255, .70) 100%);
   }
   [data-theme='dark'] .navbar {
     background: linear-gradient(180deg,
-      rgba(14, 26, 20, .72) 0%,
-      rgba(10, 20, 15, .6) 100%);
-    backdrop-filter: blur(16px) saturate(1.35);
-    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      rgba(16, 34, 25, .58) 0%,
+      rgba(9, 20, 15, .50) 100%);
+    backdrop-filter: blur(22px) saturate(1.6);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
   }
   [data-theme='dark'] .site-header.is-scrolled .navbar {
     background: linear-gradient(180deg,
-      rgba(13, 25, 19, .85) 0%,
-      rgba(10, 19, 14, .78) 100%);
+      rgba(14, 30, 22, .74) 0%,
+      rgba(9, 18, 13, .68) 100%);
   }
 }
 
-/* --- users who opt out of transparency get solid colors --- */
+/* --- 4) users who opt out of transparency get solid colors --- */
 @media (prefers-reduced-transparency: reduce) {
   .navbar,
   .site-header.is-scrolled .navbar {
@@ -138,12 +171,22 @@
   [data-theme='dark'] .navbar::after { display: none; }
 }
 
-/* --- no motion on the header for reduced-motion users --- */
+/* --- 5) no motion on the header for reduced-motion users --- */
 @media (prefers-reduced-motion: reduce) {
   .navbar,
   .navbar::before,
   .navbar::after,
+  .site-header,
   .topbar {
     transition: none !important;
   }
+}
+
+/* --- 6) small screens: full-bleed pill with tighter radius --- */
+@media (max-width: 640px) {
+  .navbar {
+    width: calc(100% - 1.2rem);
+    border-radius: 20px;
+  }
+  .navbar__inner { padding-inline: .5rem; }
 }

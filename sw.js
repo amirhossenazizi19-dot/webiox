@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.41'; // 2026-12-24: liquid glass header layer added
+const VERSION = 'ebdam-2026.12.42'; // 2026-12-24: rounded floating liquid-glass header
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
