@@ -3,7 +3,7 @@
    - Precache shell + fonts
    - Pages:  network-first  → cache → /offline.html
    - Assets: stale-while-revalidate (css/js), cache-first (fonts/img)
-     Paths are resolved from the SW scope, so it works on the
+   Paths are resolved from the SW scope, so it works on the
    custom domain (ebdam.ir) and on github.io subpaths alike.
    ============================================================ */
 'use strict';
