@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.44'; // liquid glass header
+const VERSION = 'ebdam-2026.12.45'; // vivid multi-hue gradient text
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
