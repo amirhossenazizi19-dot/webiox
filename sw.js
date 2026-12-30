@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.44'; // liquid glass header
+const VERSION = 'ebdam-2026.12.45'; // 2026 design polish layer
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
@@ -17,6 +17,7 @@ const PRECACHE = [
   'css/styles.min.css',
   'css/2026-updates.css',
   'css/redesign.css',
+  'css/2026-polish.css',
   'js/main.min.js',
   'js/config.js',
   'manifest.json',
