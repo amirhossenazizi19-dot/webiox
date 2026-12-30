@@ -174,5 +174,52 @@
   background: var(--brand-tint);
   color: var(--brand-deeper);
   font-weight: 800;
-  box-shadow: inset 3px 0 0 var(--brand);
+  box-shadow: inset -3px 0 0 var(--brand); /* start edge (right in RTL) */
 }
+
+/* ------------------------------------------------------------
+   11) THEME TOGGLE — animated sun/moon morph
+       The icons used to hard-swap with display:none. Stack both,
+       crossfade and rotate them instead (spring easing).
+   ------------------------------------------------------------ */
+.theme-toggle { position: relative; }
+/* keep both icons mounted (overrides the display:none swap in styles.css) */
+.theme-toggle .icon--moon,
+.theme-toggle .icon--sun,
+[data-theme='dark'] .theme-toggle .icon--moon,
+[data-theme='dark'] .theme-toggle .icon--sun { display: block; }
+
+.theme-toggle .icon {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 1.3em; height: 1.3em;
+  margin: -.65em 0 0 -.65em;
+  transition: transform .55s var(--ease-spring), opacity .3s var(--ease);
+}
+.theme-toggle .icon--moon { opacity: 1; transform: rotate(0deg) scale(1); }
+.theme-toggle .icon--sun  { opacity: 0; transform: rotate(-120deg) scale(.4); }
+[data-theme='dark'] .theme-toggle .icon--moon { opacity: 0; transform: rotate(120deg) scale(.4); }
+[data-theme='dark'] .theme-toggle .icon--sun  { opacity: 1; transform: rotate(0deg) scale(1); }
+/* press feedback */
+.theme-toggle:active { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .icon { transition: opacity .15s linear; transform: none !important; }
+  .theme-toggle:active { transform: none; }
+}
+
+/* ------------------------------------------------------------
+   12) THEME CHANGE — circular reveal (View Transitions API)
+       Driven by js/modules/theme.js: the new theme expands as a
+       circle from the toggle button. Browsers without the API fall
+       back to the html.theme-anim colour crossfade in styles.css.
+   ------------------------------------------------------------ */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ------------------------------------------------------------
+   13) DARK MODE — dark buttons need an edge on dark heroes
+       `.btn--dark` (frames hero CTA) nearly merges with the dark
+       hero background; a light hairline keeps it defined.
+   ------------------------------------------------------------ */
+[data-theme='dark'] .btn--dark { border-color: rgba(255, 255, 255, .25); }
+[data-theme='dark'] .btn--dark:hover { border-color: rgba(255, 255, 255, .45); }

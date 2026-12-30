@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'ebdam-2026.12.45'; // 2026 design polish layer
+const VERSION = 'ebdam-2026.12.46'; // theme toggle animation + reveal
 const SCOPE = new URL(self.registration.scope);
 const url = (p) => new URL(p, SCOPE).href;
 
