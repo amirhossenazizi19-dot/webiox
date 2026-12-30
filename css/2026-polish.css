@@ -1,0 +1,225 @@
+/* ============================================================
+   EBDAM OPTIC — 2026 design polish (final CSS layer)
+   Loaded last by js/main.min.js, after 2026-updates.css and redesign.css.
+   Scope: layout defects and rhythm only — no brand colour changes.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1) HERO — balanced action buttons + mobile ordering
+   ------------------------------------------------------------ */
+/* Four CTAs (frames / call / WhatsApp / Bale) no longer fit on one
+   row at 1025–1400px, so the Bale button wrapped alone underneath.
+   Use an even 2×2 grid so every row is full. */
+@media (min-width: 1025px) {
+  .hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+    max-width: 560px;
+  }
+  .hero__actions .btn { width: 100%; justify-content: center; }
+}
+/* Tablet: the hero column is full-width, so all four fit in one row */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .hero__actions {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: center;
+    gap: .7rem;
+  }
+}
+/* Phone: 2×2 instead of four stacked full-width buttons — the hero
+   photo now reaches the first screen. */
+@media (max-width: 640px) {
+  .hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+  }
+  .hero__actions .btn { width: 100%; justify-content: center; padding-inline: .8rem; }
+}
+
+/* Stacked hero: show the product photo right after the CTAs, and move
+   the stats tiles below it. Previously the stats sat between the text
+   and the photo, pushing all imagery out of the first screen. */
+@media (max-width: 1024px) {
+  .hero__inner > .hero__content { display: contents; }
+  .hero__inner > .hero__visual { order: 2; margin-top: .6rem; }
+  .hero__inner > .hero__content > .hero__stats { order: 3; margin-top: .5rem; }
+  .hero__inner > .hero__content > :not(.hero__stats) { order: 1; }
+}
+/* `display: contents` drops the content wrapper's text-align on some
+   engines — keep the centred heading explicitly. */
+@media (max-width: 1024px) {
+  .hero__inner > .hero__content > .hero__title,
+  .hero__inner > .hero__content > .hero__lead,
+  .hero__inner > .hero__content > .chip { text-align: center; margin-inline: auto; }
+}
+
+/* ------------------------------------------------------------
+   2) WHOLESALE BENTO — vertically balanced tiles
+   ------------------------------------------------------------ */
+#wholesale .service-card { justify-content: center; }
+#wholesale .services__grid { grid-auto-rows: minmax(150px, auto); align-content: start; }
+/* Feature tile: keep its text right-aligned and give the icon more room */
+#wholesale .service-card:nth-child(1) { justify-content: center; text-align: start; }
+#wholesale .service-card:nth-child(1) .service-card__icon { margin-bottom: 1.3rem; }
+
+/* ------------------------------------------------------------
+   3) TESTIMONIALS — footer pinned, text optically centred
+      Slides stretch to the tallest quote; short quotes used to leave
+      the gap between text and footer.
+   ------------------------------------------------------------ */
+.quote-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+}
+.quote-card > p {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin-block: .4rem .6rem;
+}
+.quote-card > footer { margin-top: 0; }
+.quote-card__mark { flex: none; }
+@media (max-width: 640px) {
+  .quote-card { min-height: 0; }
+}
+
+/* ------------------------------------------------------------
+   4) CTA BAND — Bale button contrast on the green band
+      The default Bale button (translucent teal on green) nearly
+      vanished against the band. Use the same light treatment as the
+      phone button.
+   ------------------------------------------------------------ */
+.cta-band .btn--ble {
+  background: rgba(6, 19, 13, .88);
+  color: #fff;
+  border-color: rgba(255, 255, 255, .18);
+  box-shadow: 0 14px 30px -14px rgba(3, 20, 12, .6);
+}
+.cta-band .btn--ble .icon { color: #3ADFBB; }
+.cta-band .btn--ble:hover {
+  background: var(--night-900);
+  color: #fff;
+  border-color: rgba(61, 223, 187, .6);
+}
+
+/* ------------------------------------------------------------
+   5) MOBILE FLOATING BUTTONS — side by side, smaller
+      Two stacked 56px buttons covered card text and CTAs on phones.
+   ------------------------------------------------------------ */
+@media (max-width: 560px) {
+  .fabs {
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, auto);
+    gap: .5rem;
+    align-items: end;
+  }
+  .fabs .fab { width: 48px; height: 48px; border-radius: 15px; }
+  .fab--main::after { border-radius: 19px; }
+  .fab--mini { width: 50px; height: 50px; }
+  .to-top { width: 44px; height: 44px; bottom: calc(.9rem + env(safe-area-inset-bottom)); }
+}
+
+/* ------------------------------------------------------------
+   6) Reduced motion / dark mode safety
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .hero__actions .btn, .cta-band .btn--ble { transition: none; }
+}
+[data-theme='dark'] .cta-band .btn--ble {
+  background: rgba(6, 19, 13, .92);
+  border-color: rgba(61, 223, 187, .35);
+}
+
+/* ------------------------------------------------------------
+   7) PRICE PILLS — digits were mirrored
+      `.frame-card__price` forced direction:ltr, so Persian digits
+      were laid out left-to-right: ۳٬۵۲۱٬۷۶۰ rendered as ۰۷۶۱٬۲۵٬۳.
+      RTL keeps the number then "تومان", read right-to-left.
+   ------------------------------------------------------------ */
+.frame-card__price { direction: rtl; }
+/* brand names beside the price pill: balance instead of a long
+   first line + one orphan word */
+.frame-card__body h2, .frame-card__body h3 { text-wrap: balance; min-width: 0; }
+
+/* ------------------------------------------------------------
+   8) TAP TARGETS (phones) — 44px hit areas, same visuals
+   ------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .carousel__dots button { width: 44px; height: 44px; }
+  .carousel__dots { gap: 0; }
+  .footer__contact-list li { min-height: 44px; align-items: center; }
+  .footer__contact-list a { display: inline-flex; align-items: center; min-height: 44px; }
+  .lens-item__more { display: inline-flex; align-items: center; min-height: 44px; }
+  .brand { min-height: 44px; }
+  a.enamad { display: inline-flex; align-items: center; min-height: 44px; }
+  .topbar__phones a { display: inline-flex; align-items: center; min-height: 34px; }
+  .office-card a { display: inline-flex; align-items: center; min-height: 44px; }
+  .pop-btn { min-height: 44px; }
+}
+
+/* ------------------------------------------------------------
+   9) Brand tagline — 9.9px was below the legible minimum
+   ------------------------------------------------------------ */
+.brand__text small { font-size: .72rem; }
+
+/* ------------------------------------------------------------
+   10) MOBILE DRAWER — highlight the current page
+       js/modules/nav.js marks it with aria-current; nothing styled it.
+   ------------------------------------------------------------ */
+.drawer__links a[aria-current="page"] {
+  background: var(--brand-tint);
+  color: var(--brand-deeper);
+  font-weight: 800;
+  box-shadow: inset -3px 0 0 var(--brand); /* start edge (right in RTL) */
+}
+
+/* ------------------------------------------------------------
+   11) THEME TOGGLE — animated sun/moon morph
+       The icons used to hard-swap with display:none. Stack both,
+       crossfade and rotate them instead (spring easing).
+   ------------------------------------------------------------ */
+.theme-toggle { position: relative; }
+/* keep both icons mounted (overrides the display:none swap in styles.css) */
+.theme-toggle .icon--moon,
+.theme-toggle .icon--sun,
+[data-theme='dark'] .theme-toggle .icon--moon,
+[data-theme='dark'] .theme-toggle .icon--sun { display: block; }
+
+.theme-toggle .icon {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 1.3em; height: 1.3em;
+  margin: -.65em 0 0 -.65em;
+  transition: transform .55s var(--ease-spring), opacity .3s var(--ease);
+}
+.theme-toggle .icon--moon { opacity: 1; transform: rotate(0deg) scale(1); }
+.theme-toggle .icon--sun  { opacity: 0; transform: rotate(-120deg) scale(.4); }
+[data-theme='dark'] .theme-toggle .icon--moon { opacity: 0; transform: rotate(120deg) scale(.4); }
+[data-theme='dark'] .theme-toggle .icon--sun  { opacity: 1; transform: rotate(0deg) scale(1); }
+/* press feedback */
+.theme-toggle:active { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .icon { transition: opacity .15s linear; transform: none !important; }
+  .theme-toggle:active { transform: none; }
+}
+
+/* ------------------------------------------------------------
+   12) THEME CHANGE — circular reveal (View Transitions API)
+       Driven by js/modules/theme.js: the new theme expands as a
+       circle from the toggle button. Browsers without the API fall
+       back to the html.theme-anim colour crossfade in styles.css.
+   ------------------------------------------------------------ */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ------------------------------------------------------------
+   13) DARK MODE — dark buttons need an edge on dark heroes
+       `.btn--dark` (frames hero CTA) nearly merges with the dark
+       hero background; a light hairline keeps it defined.
+   ------------------------------------------------------------ */
+[data-theme='dark'] .btn--dark { border-color: rgba(255, 255, 255, .25); }
+[data-theme='dark'] .btn--dark:hover { border-color: rgba(255, 255, 255, .45); }
