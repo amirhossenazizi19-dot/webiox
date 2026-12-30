@@ -133,3 +133,46 @@
   background: rgba(6, 19, 13, .92);
   border-color: rgba(61, 223, 187, .35);
 }
+
+/* ------------------------------------------------------------
+   7) PRICE PILLS — digits were mirrored
+      `.frame-card__price` forced direction:ltr, so Persian digits
+      were laid out left-to-right: ۳٬۵۲۱٬۷۶۰ rendered as ۰۷۶۱٬۲۵٬۳.
+      RTL keeps the number then "تومان", read right-to-left.
+   ------------------------------------------------------------ */
+.frame-card__price { direction: rtl; }
+/* brand names beside the price pill: balance instead of a long
+   first line + one orphan word */
+.frame-card__body h2, .frame-card__body h3 { text-wrap: balance; min-width: 0; }
+
+/* ------------------------------------------------------------
+   8) TAP TARGETS (phones) — 44px hit areas, same visuals
+   ------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .carousel__dots button { width: 44px; height: 44px; }
+  .carousel__dots { gap: 0; }
+  .footer__contact-list li { min-height: 44px; align-items: center; }
+  .footer__contact-list a { display: inline-flex; align-items: center; min-height: 44px; }
+  .lens-item__more { display: inline-flex; align-items: center; min-height: 44px; }
+  .brand { min-height: 44px; }
+  a.enamad { display: inline-flex; align-items: center; min-height: 44px; }
+  .topbar__phones a { display: inline-flex; align-items: center; min-height: 34px; }
+  .office-card a { display: inline-flex; align-items: center; min-height: 44px; }
+  .pop-btn { min-height: 44px; }
+}
+
+/* ------------------------------------------------------------
+   9) Brand tagline — 9.9px was below the legible minimum
+   ------------------------------------------------------------ */
+.brand__text small { font-size: .72rem; }
+
+/* ------------------------------------------------------------
+   10) MOBILE DRAWER — highlight the current page
+       js/modules/nav.js marks it with aria-current; nothing styled it.
+   ------------------------------------------------------------ */
+.drawer__links a[aria-current="page"] {
+  background: var(--brand-tint);
+  color: var(--brand-deeper);
+  font-weight: 800;
+  box-shadow: inset 3px 0 0 var(--brand);
+}
